@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Consumo · Gota-0 CBTis 166</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/charts.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appSidebar"></div>
+    <div class="app-main">
+      <div id="appTopbar"></div>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Registro y Análisis de Consumo de Agua</h1>
+            <p>Captura de lecturas inicial/final, cálculo automático de litros, detección de consumos anormales y comparativa de periodos (RF-05, RF-06, RF-13, RF-14).</p>
+          </div>
+          <button type="button" class="btn btn-outline no-print" id="btnExportConsumoCsv">⬇️ Exportar CSV</button>
+        </div>
+
+        <!-- Formulario (Pantalla 2 del prototipo) + Gráfica comparativa -->
+        <section class="grid grid-split-form mb-3">
+          <div class="card" id="cardConsumoForm">
+            <div class="card-header">
+              <h2 class="card-title">📝 Registrar Consumo Diario (HU-03)</h2>
+            </div>
+            <div class="card-body">
+              <form id="consumoForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="consFecha">Fecha <span class="req">*</span></label>
+                    <input type="date" id="consFecha" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="consCisterna">Cisterna / Medidor <span class="req">*</span></label>
+                    <select id="consCisterna" class="form-control" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="consLectIni">Lectura inicial (L) <span class="req">*</span></label>
+                    <input type="number" id="consLectIni" class="form-control" min="0" step="10" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="consLectFin">Lectura final (L) <span class="req">*</span></label>
+                    <input type="number" id="consLectFin" class="form-control" min="0" step="10" required>
+                  </div>
+                  <div class="form-group full">
+                    <div class="calc-highlight">
+                      <div>
+                        <div class="small fw-600">Consumo calculado (RF-06)</div>
+                        <div class="xs text-muted" id="consPerStudentPreview">Consumo estimado por alumno: —</div>
+                      </div>
+                      <div class="calc-highlight-value" id="consCalculadoDisplay">0 L</div>
+                    </div>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="consObs">Observaciones</label>
+                    <textarea id="consObs" class="form-control" placeholder="Ej. Doble turno normal, riego matutino o incidencia detectada"></textarea>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-2">Registrar consumo</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📊 Comparación de Consumo entre Periodos (HU-12)</h2>
+              <div class="flex gap-1 items-center flex-wrap">
+                <select id="comparePeriodA" class="form-control" style="width:auto;padding:.35rem .6rem;font-size:.82rem;"></select>
+                <span class="small text-muted">vs</span>
+                <select id="comparePeriodB" class="form-control" style="width:auto;padding:.35rem .6rem;font-size:.82rem;"></select>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartConsumoPeriodos"></canvas>
+              </div>
+              <div class="grid grid-3 mt-2" id="compareSummaryGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Histórico filtrable (RF-15) -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">🗂️ Histórico de Consumos Registrados</h2>
+            <div class="filter-bar mb-0">
+              <select id="filterConsPeriodo" class="form-control">
+                <option value="">Todos los periodos</option>
+              </select>
+              <select id="filterConsCisterna" class="form-control">
+                <option value="">Todas las cisternas</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body compact">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Periodo</th>
+                    <th>Cisterna</th>
+                    <th class="text-right">Lectura Inicial</th>
+                    <th class="text-right">Lectura Final</th>
+                    <th class="text-right">Consumo (L)</th>
+                    <th class="text-right">L / Alumno</th>
+                    <th>Estado</th>
+                    <th>Observaciones</th>
+                    <th class="no-print">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="consumoTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="appFooter"></div>
+    </div>
+  </div>
+
+  <script src="../js/runtime-env.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/services/crypto.js"></script>
+  <script src="../js/db/schema.js"></script>
+  <script src="../js/db/seed.js"></script>
+  <script src="../js/db/repository.js"></script>
+  <script src="../js/services/auth.js"></script>
+  <script src="../js/services/metrics.js"></script>
+  <script src="../js/services/alerts.js"></script>
+  <script src="../js/services/charts.js"></script>
+  <script src="../js/ui/components.js"></script>
+  <script src="../js/ui/layout.js"></script>
+  <script src="../js/pages/consumo.js"></script>
+</body>
+</html>

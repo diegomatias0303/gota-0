@@ -1,0 +1,185 @@
+-- ============================================================================
+-- SIMCRA - Esquema de Base de Datos en PostgreSQL
+-- Sistema Web para el Monitoreo, Control y Reducción del Consumo de Agua
+-- Plantel: CBTis No. 166 | Basado en la Sección 12 del documento de proyecto
+-- ============================================================================
+
+-- Crear base de datos (ejecutar aparte si aún no existe):
+-- CREATE DATABASE simcra_cbtis166 ENCODING 'UTF8';
+
+BEGIN;
+
+-- 1. Entidad: Usuario (RF-01, RF-02, HU-01)
+CREATE TABLE IF NOT EXISTS usuario (
+    id_usuario   SERIAL PRIMARY KEY,
+    nombre       VARCHAR(120) NOT NULL,
+    correo       VARCHAR(150) NOT NULL UNIQUE,
+    contrasena   VARCHAR(255) NOT NULL, -- Almacenar siempre hash (bcrypt / argon2 / sha256)
+    rol          VARCHAR(30)  NOT NULL CHECK (
+                     rol IN ('administrador', 'direccion', 'administracion',
+                             'mantenimiento', 'docente', 'alumno', 'ambiental')
+                 ),
+    estado       VARCHAR(20)  NOT NULL DEFAULT 'Activo' CHECK (estado IN ('Activo', 'Inactivo')),
+    creado_en    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Entidad: Cisterna (RF-03)
+CREATE TABLE IF NOT EXISTS cisterna (
+    id_cisterna  SERIAL PRIMARY KEY,
+    nombre       VARCHAR(100) NOT NULL,
+    ubicacion    VARCHAR(180) NOT NULL,
+    capacidad    INTEGER      NOT NULL CHECK (capacidad > 0), -- Litros
+    estado       VARCHAR(20)  NOT NULL DEFAULT 'Activa' CHECK (estado IN ('Activa', 'Mantenimiento', 'Inactiva'))
+);
+
+-- 3. Entidad: Lectura de nivel (RF-04, RF-12, Sección 11 preparada para sensores)
+CREATE TABLE IF NOT EXISTS lectura (
+    id_lectura     SERIAL PRIMARY KEY,
+    id_cisterna    INTEGER      NOT NULL REFERENCES cisterna(id_cisterna) ON DELETE CASCADE,
+    fecha          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    nivel          NUMERIC(5,2) NOT NULL CHECK (nivel >= 0 AND nivel <= 100), -- Porcentaje 0..100
+    usuario        VARCHAR(120) NOT NULL,
+    observaciones  TEXT,
+    origen         VARCHAR(20)  NOT NULL DEFAULT 'Manual' CHECK (origen IN ('Manual', 'Sensor'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_lectura_cisterna_fecha ON lectura (id_cisterna, fecha DESC);
+
+-- 4. Entidad: Consumo de agua (RF-05, RF-06, RF-13)
+CREATE TABLE IF NOT EXISTS consumo (
+    id_consumo       SERIAL PRIMARY KEY,
+    fecha            DATE         NOT NULL,
+    id_cisterna      INTEGER      REFERENCES cisterna(id_cisterna) ON DELETE SET NULL,
+    lectura_inicial  NUMERIC(12,2) DEFAULT 0 CHECK (lectura_inicial >= 0),
+    lectura_final    NUMERIC(12,2) DEFAULT 0 CHECK (lectura_final >= lectura_inicial),
+    litros           INTEGER      NOT NULL CHECK (litros > 0),
+    periodo          CHAR(7)      NOT NULL, -- Formato YYYY-MM
+    observaciones    TEXT,
+    usuario          VARCHAR(120)
+);
+
+CREATE INDEX IF NOT EXISTS idx_consumo_periodo ON consumo (periodo, fecha);
+
+-- 5. Entidad: Pipa (RF-07, RF-08, HU-04, HU-05, HU-13)
+CREATE TABLE IF NOT EXISTS pipa (
+    id_pipa        SERIAL PRIMARY KEY,
+    fecha          DATE          NOT NULL,
+    id_cisterna    INTEGER       REFERENCES cisterna(id_cisterna) ON DELETE SET NULL,
+    litros         INTEGER       NOT NULL CHECK (litros > 0),
+    costo          NUMERIC(10,2) NOT NULL CHECK (costo >= 0),
+    proveedor      VARCHAR(150)  NOT NULL,
+    responsable    VARCHAR(120)  NOT NULL,
+    observaciones  TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_pipa_fecha ON pipa (fecha DESC);
+
+-- 6. Entidad: Fuga (RF-09, RF-10, RF-11, HU-06..08, HU-18, CP-03)
+CREATE TABLE IF NOT EXISTS fuga (
+    id_fuga          SERIAL PRIMARY KEY,
+    folio            VARCHAR(30)  NOT NULL UNIQUE,
+    ubicacion        VARCHAR(180) NOT NULL,
+    tipo             VARCHAR(100) NOT NULL DEFAULT 'General',
+    descripcion      TEXT         NOT NULL,
+    fotografia       TEXT,        -- Ruta de archivo o URL / base64 comprimido
+    fecha_reporte    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    prioridad        VARCHAR(15)  NOT NULL CHECK (prioridad IN ('Alta', 'Media', 'Baja')),
+    estado           VARCHAR(20)  NOT NULL DEFAULT 'Pendiente' CHECK (estado IN ('Pendiente', 'En proceso', 'Atendida')),
+    fecha_atencion   TIMESTAMP,
+    usuario_reporta  VARCHAR(120) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_fuga_estado_prioridad ON fuga (estado, prioridad, fecha_reporte DESC);
+
+-- 7. Entidad: Mantenimiento (RF-19, HU-17)
+CREATE TABLE IF NOT EXISTS mantenimiento (
+    id_mantenimiento  SERIAL PRIMARY KEY,
+    id_fuga           INTEGER       REFERENCES fuga(id_fuga) ON DELETE SET NULL,
+    fecha             DATE          NOT NULL,
+    actividad         VARCHAR(200)  NOT NULL,
+    responsable       VARCHAR(120)  NOT NULL,
+    observaciones     TEXT,
+    costo             NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (costo >= 0)
+);
+
+-- 8. Entidad: Meta de reducción (RF-18, HU-20)
+CREATE TABLE IF NOT EXISTS meta (
+    id_meta               SERIAL PRIMARY KEY,
+    periodo               CHAR(7)      NOT NULL, -- Formato YYYY-MM
+    porcentaje_reduccion  NUMERIC(5,2) NOT NULL CHECK (porcentaje_reduccion > 0 AND porcentaje_reduccion <= 100),
+    consumo_base          INTEGER      DEFAULT 0,
+    consumo_objetivo      INTEGER      NOT NULL CHECK (consumo_objetivo > 0),
+    descripcion           TEXT
+);
+
+-- 9. Bitácora de auditoría (RF-20, RNF Auditoría)
+CREATE TABLE IF NOT EXISTS bitacora (
+    id_bitacora  SERIAL PRIMARY KEY,
+    fecha        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    usuario      VARCHAR(120) NOT NULL,
+    rol          VARCHAR(30)  NOT NULL,
+    modulo       VARCHAR(60)  NOT NULL,
+    accion       VARCHAR(30)  NOT NULL,
+    detalle      TEXT         NOT NULL
+);
+
+-- 10. Parámetros del plantel (población, umbrales RF-12/RF-13, periodos Antes/Después)
+CREATE TABLE IF NOT EXISTS configuracion (
+    clave        VARCHAR(60) PRIMARY KEY,
+    valor        VARCHAR(120) NOT NULL,
+    descripcion  VARCHAR(255)
+);
+
+-- ============================================================================
+-- Vistas Analíticas para el Dashboard y Reportes (RF-14, RF-16, RF-17)
+-- ============================================================================
+
+CREATE OR REPLACE VIEW vw_nivel_actual_cisternas AS
+SELECT DISTINCT ON (c.id_cisterna)
+    c.id_cisterna,
+    c.nombre,
+    c.ubicacion,
+    c.capacidad,
+    c.estado,
+    l.nivel AS nivel_porcentaje,
+    ROUND((c.capacidad * COALESCE(l.nivel, 0)) / 100.0) AS litros_disponibles,
+    l.fecha AS ultima_lectura
+FROM cisterna c
+LEFT JOIN lectura l ON l.id_cisterna = c.id_cisterna
+ORDER BY c.id_cisterna, l.fecha DESC;
+
+CREATE OR REPLACE VIEW vw_resumen_mensual_consumo AS
+SELECT
+    periodo,
+    COUNT(*) AS dias_registrados,
+    SUM(litros) AS total_litros,
+    ROUND(AVG(litros)) AS promedio_diario_litros
+FROM consumo
+GROUP BY periodo
+ORDER BY periodo DESC;
+
+CREATE OR REPLACE VIEW vw_gasto_mensual_pipas AS
+SELECT
+    TO_CHAR(fecha, 'YYYY-MM') AS periodo,
+    COUNT(*) AS total_pipas,
+    SUM(litros) AS total_litros,
+    SUM(costo) AS gasto_total_mxn
+FROM pipa
+GROUP BY TO_CHAR(fecha, 'YYYY-MM')
+ORDER BY periodo DESC;
+
+CREATE OR REPLACE VIEW vw_fugas_por_zona AS
+SELECT
+    ubicacion,
+    COUNT(*) AS total_reportes,
+    COUNT(*) FILTER (WHERE estado <> 'Atendida') AS activas,
+    ROUND(
+        AVG(EXTRACT(EPOCH FROM (fecha_atencion - fecha_reporte)) / 3600.0)
+        FILTER (WHERE estado = 'Atendida' AND fecha_atencion IS NOT NULL),
+        1
+    ) AS tiempo_promedio_horas
+FROM fuga
+GROUP BY ubicacion
+ORDER BY total_reportes DESC;
+
+COMMIT;

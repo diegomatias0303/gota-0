@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gota-0 · CBTis 166</title>
+  <meta http-equiv="refresh" content="0; url=html/login.html">
+  <script>
+    (function () {
+      try {
+        var session = localStorage.getItem('simcra_cbtis166_session_v1');
+        window.location.replace(session ? 'html/dashboard.html' : 'html/login.html');
+      } catch (e) {
+        window.location.replace('html/login.html');
+      }
+    })();
+  </script>
+</head>
+<body style="font-family: 'Segoe UI', sans-serif; padding: 2rem; text-align: center;">
+  <p>Redirigiendo a <strong>Gota-0 · CBTis 166</strong>...</p>
+  <p><a href="html/login.html">Haz clic aquí si no eres redirigido automáticamente</a></p>
+</body>
+</html>

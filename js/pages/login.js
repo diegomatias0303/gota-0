@@ -1,0 +1,65 @@
+/* ==========================================================================
+   SIMCRA - Controlador de Inicio de Sesión (RF-01)
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  document.addEventListener('DOMContentLoaded', function () {
+    SIMCRA.repo.init();
+
+    // Si ya tiene sesión activa, ir directo a su pantalla inicial
+    const current = SIMCRA.auth.getCurrentUser();
+    if (current) {
+      window.location.href = SIMCRA.auth.getHomeForUser(current);
+      return;
+    }
+
+    const demoRoles = [
+      { role: 'Administrador', mail: 'admin@cbtis166.edu.mx' },
+      { role: 'Dirección', mail: 'direccion@cbtis166.edu.mx' },
+      { role: 'Administración', mail: 'administracion@cbtis166.edu.mx' },
+      { role: 'Mantenimiento', mail: 'mantenimiento@cbtis166.edu.mx' },
+      { role: 'Docente', mail: 'docente@cbtis166.edu.mx' },
+      { role: 'Alumno', mail: 'alumno@cbtis166.edu.mx' },
+      { role: 'Resp. Ambiental', mail: 'ambiental@cbtis166.edu.mx' }
+    ];
+
+    const grid = document.getElementById('demoAccountsGrid');
+    const correoInput = document.getElementById('correo');
+    const passInput = document.getElementById('contrasena');
+    const errorBox = document.getElementById('loginError');
+    const errorText = document.getElementById('loginErrorText');
+    const form = document.getElementById('loginForm');
+
+    grid.innerHTML = demoRoles.map(function (d) {
+      return (
+        '<button type="button" class="demo-btn" data-mail="' + SIMCRA.ui.esc(d.mail) + '">' +
+        '  <span class="demo-btn-role">' + SIMCRA.ui.esc(d.role) + '</span>' +
+        '  <span class="demo-btn-mail">' + SIMCRA.ui.esc(d.mail) + '</span>' +
+        '</button>'
+      );
+    }).join('');
+
+    grid.addEventListener('click', function (ev) {
+      const btn = ev.target.closest('.demo-btn');
+      if (!btn) return;
+      correoInput.value = btn.getAttribute('data-mail');
+      passInput.value = 'simcra123';
+      errorBox.classList.add('hidden');
+      correoInput.focus();
+    });
+
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      errorBox.classList.add('hidden');
+      try {
+        const user = await SIMCRA.auth.login(correoInput.value, passInput.value);
+        window.location.href = SIMCRA.auth.getHomeForUser(user);
+      } catch (err) {
+        errorText.textContent = err.message || 'Error al iniciar sesión.';
+        errorBox.classList.remove('hidden');
+      }
+    });
+  });
+})();

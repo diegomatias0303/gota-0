@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · Gota-0 CBTis 166</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/charts.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appSidebar"></div>
+    <div class="app-main">
+      <div id="appTopbar"></div>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Cuadro de Mando del Agua Escolar</h1>
+            <p id="dashPeriodSubtitle">Resumen operativo de cisternas, consumo, pipas, fugas y ahorro.</p>
+          </div>
+          <div class="flex flex-wrap gap-1 no-print">
+            <select id="dashPeriodSelect" class="form-control" style="width:auto;" aria-label="Seleccionar periodo"></select>
+            <a href="consumo.html" class="btn btn-outline" id="btnQuickConsumo">+ Registrar consumo</a>
+            <a href="fugas.html" class="btn btn-primary" id="btnQuickFuga">🚨 Reportar fuga</a>
+          </div>
+        </div>
+
+        <!-- Alertas activas (RF-12, RF-13) -->
+        <section id="dashAlertsSection" class="mb-3"></section>
+
+        <!-- Indicadores KPI (Sección 2.2) -->
+        <section class="grid grid-kpi mb-3" id="dashKpiGrid"></section>
+
+        <!-- Estado visual de Cisternas (RF-04) -->
+        <section class="card mb-3">
+          <div class="card-header">
+            <h2 class="card-title">💧 Nivel Actual de Cisternas</h2>
+            <a href="cisternas.html" class="btn btn-outline btn-sm">Gestionar cisternas y lecturas →</a>
+          </div>
+          <div class="card-body">
+            <div class="grid grid-3" id="dashCisternGrid"></div>
+          </div>
+        </section>
+
+        <!-- Gráficas principales (RF-14, HU-11, HU-12) -->
+        <section class="grid grid-split mb-3">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📈 Tendencia de Consumo Diario</h2>
+              <span class="badge badge-primary" id="dashThresholdBadge"></span>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartConsumoDiario"></canvas>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#0284c7;"></span>Consumo diario (L)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#dc2626;"></span>Umbral de alerta anormal (RF-13)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">⚖️ Comparativa: Antes vs Después</h2>
+              <a href="metas-reportes.html" class="btn btn-ghost btn-sm">Ver impacto completo</a>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartComparativa"></canvas>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8;"></span>Línea Base (Antes)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#059669;"></span>Periodo Actual (Después)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fugas pendientes y Meta activa -->
+        <section class="grid grid-split">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🚨 Fugas Pendientes y En Proceso</h2>
+              <a href="fugas.html" class="btn btn-outline btn-sm">Ver todas →</a>
+            </div>
+            <div class="card-body compact">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Folio</th>
+                      <th>Ubicación</th>
+                      <th>Prioridad</th>
+                      <th>Estado</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashLeaksBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🎯 Metas de Reducción y Ahorro</h2>
+              <a href="metas-reportes.html" class="btn btn-outline btn-sm">Configurar metas</a>
+            </div>
+            <div class="card-body" id="dashGoalsBox"></div>
+          </div>
+        </section>
+      </main>
+
+      <div id="appFooter"></div>
+    </div>
+  </div>
+
+  <script src="../js/runtime-env.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/services/crypto.js"></script>
+  <script src="../js/db/schema.js"></script>
+  <script src="../js/db/seed.js"></script>
+  <script src="../js/db/repository.js"></script>
+  <script src="../js/services/auth.js"></script>
+  <script src="../js/services/metrics.js"></script>
+  <script src="../js/services/alerts.js"></script>
+  <script src="../js/services/charts.js"></script>
+  <script src="../js/ui/components.js"></script>
+  <script src="../js/ui/layout.js"></script>
+  <script src="../js/pages/dashboard.js"></script>
+</body>
+</html>

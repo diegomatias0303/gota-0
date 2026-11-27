@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="dropGrad" x1="12" y1="8" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0C4A6E"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="14" y1="36" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0C2340"/>
+  <path d="M32 9C32 9 15 27.6 15 39.2C15 48.6 22.6 55 32 55C41.4 55 49 48.6 49 39.2C49 27.6 32 9 32 9Z" fill="url(#dropGrad)"/>
+  <path d="M16.4 41.2C20.5 38.2 25.5 38.6 30.2 41.2C34.9 43.8 41.1 44.3 47.6 40.3C46.9 48.4 40.2 54.2 32 54.2C23.6 54.2 17.1 48.8 16.4 41.2Z" fill="url(#waveGrad)" opacity="0.9"/>
+  <path d="M24 31.5C24.8 26.8 27.4 22.1 30.5 18" stroke="#E0F2FE" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="44" cy="18" r="4" fill="#34D399"/>
+</svg>

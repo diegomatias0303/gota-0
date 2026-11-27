@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pipas y Gastos · Gota-0 CBTis 166</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/charts.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appSidebar"></div>
+    <div class="app-main">
+      <div id="appTopbar"></div>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Control de Pipas y Gasto de Abastecimiento</h1>
+            <p>Registro de pipas recibidas, proveedores, costos y gasto mensual acumulado (RF-07, RF-08, HU-04, HU-05, HU-13).</p>
+          </div>
+          <button type="button" class="btn btn-outline no-print" id="btnExportPipasCsv">⬇️ Exportar CSV</button>
+        </div>
+
+        <!-- Resumen KPI Pipas -->
+        <section class="grid grid-kpi mb-3" id="pipasKpiGrid"></section>
+
+        <!-- Formulario + Gráfica de gasto mensual -->
+        <section class="grid grid-split-form mb-3">
+          <div class="card" id="cardPipaForm">
+            <div class="card-header">
+              <h2 class="card-title">🚛 Registrar Pipa Recibida (RF-07 / RF-08)</h2>
+            </div>
+            <div class="card-body">
+              <form id="pipaForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="pipaFecha">Fecha <span class="req">*</span></label>
+                    <input type="date" id="pipaFecha" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pipaCisterna">Cisterna abastecida</label>
+                    <select id="pipaCisterna" class="form-control"></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pipaLitros">Litros suministrados <span class="req">*</span></label>
+                    <input type="number" id="pipaLitros" class="form-control" min="500" step="500" value="10000" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pipaCosto">Costo (MXN) <span class="req">*</span></label>
+                    <input type="number" id="pipaCosto" class="form-control" min="0" step="50" value="2400" required>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="pipaProveedor">Proveedor <span class="req">*</span></label>
+                    <input type="text" id="pipaProveedor" class="form-control" placeholder="Ej. Pipas Hidráulicas del Valle" required>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="pipaResponsable">Responsable que autoriza / recibe <span class="req">*</span></label>
+                    <input type="text" id="pipaResponsable" class="form-control" required>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="pipaObs">Observaciones</label>
+                    <input type="text" id="pipaObs" class="form-control" placeholder="Ej. Factura o nota de remisión">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-2">Registrar abastecimiento</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">💰 Gasto Mensual en Pipas (HU-13)</h2>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartGastoPipas"></canvas>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#d97706;"></span>Gasto total mensual (MXN)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Historial de pipas -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">🧾 Historial de Abastecimiento por Pipas</h2>
+            <select id="filterPipaMes" class="form-control" style="width:auto;padding:.38rem .65rem;font-size:.84rem;">
+              <option value="">Todos los meses</option>
+            </select>
+          </div>
+          <div class="card-body compact">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Cisterna</th>
+                    <th>Proveedor</th>
+                    <th class="text-right">Litros</th>
+                    <th class="text-right">Costo (MXN)</th>
+                    <th class="text-right">$/Litro</th>
+                    <th>Responsable</th>
+                    <th>Observaciones</th>
+                    <th class="no-print">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="pipasTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="appFooter"></div>
+    </div>
+  </div>
+
+  <script src="../js/runtime-env.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/services/crypto.js"></script>
+  <script src="../js/db/schema.js"></script>
+  <script src="../js/db/seed.js"></script>
+  <script src="../js/db/repository.js"></script>
+  <script src="../js/services/auth.js"></script>
+  <script src="../js/services/metrics.js"></script>
+  <script src="../js/services/alerts.js"></script>
+  <script src="../js/services/charts.js"></script>
+  <script src="../js/ui/components.js"></script>
+  <script src="../js/ui/layout.js"></script>
+  <script src="../js/pages/pipas.js"></script>
+</body>
+</html>

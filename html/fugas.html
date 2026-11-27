@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reporte y Seguimiento de Fugas · Gota-0 CBTis 166</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/charts.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appSidebar"></div>
+    <div class="app-main">
+      <div id="appTopbar"></div>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Reporte y Seguimiento de Fugas</h1>
+            <p>Captura rápida desde celular o computadora con evidencia fotográfica, folio automático y seguimiento por mantenimiento (RF-09, RF-10, RF-11, CP-03).</p>
+          </div>
+          <button type="button" class="btn btn-outline no-print" id="btnExportFugasCsv">⬇️ Exportar CSV</button>
+        </div>
+
+        <!-- Confirmación de Folio (Criterio de Aceptación HU-06 / CP-03) -->
+        <div id="folioBanner" class="folio-confirmation hidden" role="status">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <div class="fw-700 text-eco">✓ Reporte de fuga enviado correctamente</div>
+              <div class="small mt-1" id="folioDetails"></div>
+            </div>
+            <div class="text-right">
+              <div class="xs text-muted">NÚMERO DE REPORTE</div>
+              <div class="folio-code" id="folioNumber"></div>
+              <span class="badge badge-danger mt-1">Estado: Pendiente</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario (Pantalla 3 del prototipo) + Zonas problemáticas (HU-18) -->
+        <section class="grid grid-split-form mb-3">
+          <div class="card" id="cardFugaForm">
+            <div class="card-header">
+              <h2 class="card-title">🚨 Reportar Nueva Fuga (HU-06)</h2>
+            </div>
+            <div class="card-body">
+              <form id="fugaForm">
+                <div class="form-group">
+                  <label class="form-label" for="fugaUbicacion">Ubicación exacta <span class="req">*</span></label>
+                  <select id="fugaUbicacion" class="form-control" required></select>
+                </div>
+                <div class="form-grid mb-2">
+                  <div class="form-group">
+                    <label class="form-label" for="fugaTipo">Tipo de fuga <span class="req">*</span></label>
+                    <select id="fugaTipo" class="form-control" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="fugaPrioridad">Prioridad <span class="req">*</span></label>
+                    <select id="fugaPrioridad" class="form-control" required>
+                      <option value="Alta">Alta (Desperdicio intenso)</option>
+                      <option value="Media" selected>Media (Goteo continuo)</option>
+                      <option value="Baja">Baja (Menor / preventivo)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fugaDescripcion">Descripción del problema <span class="req">*</span></label>
+                  <textarea id="fugaDescripcion" class="form-control" placeholder="Describe qué está fallando (ej. llave de lavabo #2 no cierra o fuga en tubería)..." required></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fugaFoto">Fotografía de evidencia (opcional · RF-10)</label>
+                  <label class="photo-dropzone" for="fugaFoto">
+                    <div class="small fw-600 text-primary-color">📷 Tocar para tomar foto o seleccionar imagen</div>
+                    <div class="xs text-muted">Compatible con cámara móvil (JPG, PNG)</div>
+                    <input type="file" id="fugaFoto" accept="image/*" capture="environment" class="hidden">
+                    <img id="fugaFotoPreview" class="photo-preview-img hidden" alt="Vista previa de la fuga">
+                  </label>
+                  <button type="button" id="btnRemoveFoto" class="btn btn-ghost btn-sm hidden mt-1">Quitar fotografía</button>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-1">Enviar reporte de fuga</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📍 Zonas Problemáticas del Plantel (HU-18)</h2>
+              <span class="badge badge-primary" id="fugasResumenBadge"></span>
+            </div>
+            <div class="card-body">
+              <div class="hbar-list" id="zonesBreakdown"></div>
+              <div class="alert-item info mt-3">
+                <div>
+                  <div class="alert-item-title">¿Cómo funciona el seguimiento?</div>
+                  <div class="alert-item-desc">
+                    Cada reporte recibe un folio automático con estado <strong>Pendiente</strong>. El personal de mantenimiento
+                    prioriza los casos de prioridad <strong>Alta</strong> y actualiza el estado a <strong>En proceso</strong> o <strong>Atendida</strong>.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tabla de fugas con filtros y cambio de estado (HU-07, HU-08) -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">📋 Historial y Seguimiento de Fugas</h2>
+            <div class="filter-bar mb-0">
+              <select id="filterFugaEstado" class="form-control">
+                <option value="">Todos los estados</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="En proceso">En proceso</option>
+                <option value="Atendida">Atendida</option>
+              </select>
+              <select id="filterFugaPrioridad" class="form-control">
+                <option value="">Todas las prioridades</option>
+                <option value="Alta">Alta</option>
+                <option value="Media">Media</option>
+                <option value="Baja">Baja</option>
+              </select>
+              <input type="search" id="filterFugaTexto" class="form-control" placeholder="Buscar folio o ubicación...">
+            </div>
+          </div>
+          <div class="card-body compact">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Folio</th>
+                    <th>Fecha Reporte</th>
+                    <th>Ubicación y Tipo</th>
+                    <th>Descripción</th>
+                    <th>Evidencia</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Atención</th>
+                    <th class="no-print">Seguimiento</th>
+                  </tr>
+                </thead>
+                <tbody id="fugasTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="appFooter"></div>
+    </div>
+  </div>
+
+  <script src="../js/runtime-env.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/services/crypto.js"></script>
+  <script src="../js/db/schema.js"></script>
+  <script src="../js/db/seed.js"></script>
+  <script src="../js/db/repository.js"></script>
+  <script src="../js/services/auth.js"></script>
+  <script src="../js/services/metrics.js"></script>
+  <script src="../js/services/alerts.js"></script>
+  <script src="../js/ui/components.js"></script>
+  <script src="../js/ui/layout.js"></script>
+  <script src="../js/pages/fugas.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# ==========================================================================
+# SIMCRA - Blueprint de Despliegue en Render (Web Service + PostgreSQL)
+# Uso: En Render -> New + -> Blueprint -> Selecciona tu repositorio GitHub
+# ==========================================================================
+
+databases:
+  - name: simcra-db
+    databaseName: simcra_cbtis166
+    user: simcra_admin
+    plan: free
+
+services:
+  - type: web
+    name: simcra-cbtis166
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: simcra-db
+          property: connectionString

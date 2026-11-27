@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cisternas y Niveles · Gota-0 CBTis 166</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appSidebar"></div>
+    <div class="app-main">
+      <div id="appTopbar"></div>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Cisternas y Lecturas de Nivel</h1>
+            <p>Control de infraestructura hidráulica, disponibilidad de agua y alertas por bajo nivel (RF-03, RF-04, RF-12).</p>
+          </div>
+        </div>
+
+        <!-- Tarjetas visuales de Cisternas -->
+        <section class="grid grid-3 mb-3" id="cisternCardsGrid"></section>
+
+        <!-- Formularios (solo roles con permiso) -->
+        <section class="grid grid-2 mb-3" id="cisternFormsSection">
+          <div class="card" id="cardReadingForm">
+            <div class="card-header">
+              <h2 class="card-title">📏 Registrar Lectura de Nivel (HU-02)</h2>
+            </div>
+            <div class="card-body">
+              <form id="readingForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="lectCisterna">Cisterna <span class="req">*</span></label>
+                    <select id="lectCisterna" class="form-control" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="lectFecha">Fecha y hora <span class="req">*</span></label>
+                    <input type="datetime-local" id="lectFecha" class="form-control" required>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="lectNivel">Nivel medido (%): <strong id="lectNivelLabel">50%</strong> <span class="req">*</span></label>
+                    <input type="range" id="lectNivelRange" min="0" max="100" value="50" style="width:100%;">
+                    <input type="number" id="lectNivel" class="form-control mt-1" min="0" max="100" value="50" required>
+                    <span class="form-help" id="lectLitrosPreview">Equivalente estimado: —</span>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="lectObs">Observaciones</label>
+                    <input type="text" id="lectObs" class="form-control" placeholder="Ej. Revisión turno matutino, sin anomalías">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-2">Guardar lectura de nivel</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card" id="cardCisternForm">
+            <div class="card-header">
+              <h2 class="card-title">🏗️ Registrar Nueva Cisterna (RF-03)</h2>
+            </div>
+            <div class="card-body">
+              <form id="cisternForm">
+                <div class="form-grid">
+                  <div class="form-group full">
+                    <label class="form-label" for="cisNombre">Nombre de la cisterna <span class="req">*</span></label>
+                    <input type="text" id="cisNombre" class="form-control" placeholder="Ej. Cisterna Edificio C" required>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="cisUbicacion">Ubicación en el plantel <span class="req">*</span></label>
+                    <input type="text" id="cisUbicacion" class="form-control" placeholder="Ej. Zona Laboratorios" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cisCapacidad">Capacidad total (Litros) <span class="req">*</span></label>
+                    <input type="number" id="cisCapacidad" class="form-control" min="500" step="500" placeholder="20000" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cisEstado">Estado</label>
+                    <select id="cisEstado" class="form-control">
+                      <option value="Activa">Activa</option>
+                      <option value="Mantenimiento">Mantenimiento</option>
+                      <option value="Inactiva">Inactiva</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-eco btn-block mt-2">Agregar cisterna</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- Historial de lecturas (RF-15) -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">📋 Historial de Lecturas de Nivel</h2>
+            <div class="flex gap-1 items-center">
+              <select id="filterLectCisterna" class="form-control" style="width:auto;padding:.38rem .65rem;font-size:.84rem;">
+                <option value="">Todas las cisternas</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body compact">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha y hora</th>
+                    <th>Cisterna</th>
+                    <th>Nivel (%)</th>
+                    <th>Volumen aprox.</th>
+                    <th>Registró</th>
+                    <th>Observaciones</th>
+                  </tr>
+                </thead>
+                <tbody id="readingsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="appFooter"></div>
+    </div>
+  </div>
+
+  <script src="../js/runtime-env.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/services/crypto.js"></script>
+  <script src="../js/db/schema.js"></script>
+  <script src="../js/db/seed.js"></script>
+  <script src="../js/db/repository.js"></script>
+  <script src="../js/services/auth.js"></script>
+  <script src="../js/services/metrics.js"></script>
+  <script src="../js/services/alerts.js"></script>
+  <script src="../js/ui/components.js"></script>
+  <script src="../js/ui/layout.js"></script>
+  <script src="../js/pages/cisternas.js"></script>
+</body>
+</html>
