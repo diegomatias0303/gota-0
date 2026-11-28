@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/charts.css">
+  <link rel="stylesheet" href="../css/hydraulic-map.css">
 </head>
 <body>
   <div class="app-shell">
@@ -19,8 +20,8 @@
       <main class="page-content">
         <div class="page-header">
           <div>
-            <h1>Cuadro de Mando del Agua Escolar</h1>
-            <p id="dashPeriodSubtitle">Resumen operativo de cisternas, consumo, pipas, fugas y ahorro.</p>
+            <h1>Monitoreo del Sistema Hidráulico Escolar</h1>
+            <p id="dashPeriodSubtitle">2 Cisternas (50,000 L y 35,000 L) · 8 Tinacos de 1,200 L en 4 edificios · 1,200 alumnos.</p>
           </div>
           <div class="flex flex-wrap gap-1 no-print">
             <select id="dashPeriodSelect" class="form-control" style="width:auto;" aria-label="Seleccionar periodo"></select>
@@ -29,29 +30,55 @@
           </div>
         </div>
 
-        <!-- Alertas activas (RF-12, RF-13) -->
-        <section id="dashAlertsSection" class="mb-3"></section>
+        <!-- Ticker compacto de alertas activas (RF-12 / RF-13) -->
+        <section id="dashAlertsStrip"></section>
 
-        <!-- Indicadores KPI (Sección 2.2) -->
-        <section class="grid grid-kpi mb-3" id="dashKpiGrid"></section>
+        <!-- MAPA HIDRÁULICO EN VIVO DEL PLANTEL (Observación en campo + Operación y Monitoreo) -->
+        <section class="hydraulic-panel" aria-label="Mapa hidráulico interactivo del CBTis 166">
+          <div class="hydraulic-header">
+            <div>
+              <h2 class="hydraulic-title">🗺️ Mapa del Sistema Hidráulico en Vivo · CBTis No. 166</h2>
+              <p class="hydraulic-sub">
+                Haz clic en cualquier cisterna, tinaco o alerta de fuga para inspeccionar su estado o capturar una lectura.
+              </p>
+            </div>
+            <div class="hydraulic-pills">
+              <span class="telemetry-pill" id="pillTotalAgua">Capacidad: 94,600 L</span>
+              <span class="telemetry-pill" id="pillFlujoVivo">Flujo: 18.4 L/min</span>
+              <button type="button" class="btn-sim no-print" id="btnToggleSensors">
+                📡 Simular Sensores (Etapa 2)
+              </button>
+            </div>
+          </div>
 
-        <!-- Estado visual de Cisternas (RF-04) -->
-        <section class="card mb-3">
-          <div class="card-header">
-            <h2 class="card-title">💧 Nivel Actual de Cisternas</h2>
-            <a href="cisternas.html" class="btn btn-outline btn-sm">Gestionar cisternas y lecturas →</a>
+          <!-- Nivel 1: 2 Cisternas (50,000 L y 35,000 L) -->
+          <div class="cisterns-stage" id="mapCisternsStage"></div>
+
+          <!-- Tuberías de impulsión animadas -->
+          <div class="pipe-manifold">
+            <div class="pipe-branch">
+              <div class="pipe-line-h"></div>
+              <div class="pipe-label">Bomba 1 (Cisterna 50k) → Edificio A &amp; Edificio B</div>
+            </div>
+            <div class="pipe-branch">
+              <div class="pipe-line-h"></div>
+              <div class="pipe-label">Bomba 2 (Cisterna 35k) → Edificio C &amp; Edificio D</div>
+            </div>
           </div>
-          <div class="card-body">
-            <div class="grid grid-3" id="dashCisternGrid"></div>
-          </div>
+
+          <!-- Nivel 2: 4 Edificios con 2 Tinacos de 1,200 L cada uno (8 Tinacos total) -->
+          <div class="buildings-grid" id="mapBuildingsGrid"></div>
         </section>
 
-        <!-- Gráficas principales (RF-14, HU-11, HU-12) -->
-        <section class="grid grid-split mb-3">
+        <!-- 6 Indicadores Clave en grilla balanceada 3x2 (Sección 2.2 y Esquema Paso 8) -->
+        <section class="grid-kpi-6 mb-3" id="dashKpiGrid"></section>
+
+        <!-- 3 Gráficas Interactivas (Paso 7 y 8 del Esquema) -->
+        <section class="grid-charts-3 mb-3">
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">📈 Tendencia de Consumo Diario</h2>
-              <span class="badge badge-primary" id="dashThresholdBadge"></span>
+              <span class="badge badge-danger" id="dashThresholdBadge"></span>
             </div>
             <div class="card-body">
               <div class="chart-container">
@@ -59,34 +86,46 @@
               </div>
               <div class="chart-legend">
                 <span class="legend-item"><span class="legend-swatch" style="background:#0284c7;"></span>Consumo diario (L)</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#dc2626;"></span>Umbral de alerta anormal (RF-13)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#dc2626;"></span>Umbral anormal (RF-13)</span>
               </div>
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">⚖️ Comparativa: Antes vs Después</h2>
-              <a href="metas-reportes.html" class="btn btn-ghost btn-sm">Ver impacto completo</a>
+              <h2 class="card-title">💧 Litros Desperdiciados vs Uso</h2>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartDonutAgua"></canvas>
+              </div>
+              <div class="chart-legend" id="donutLegend"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">⚖️ Antes vs Después</h2>
+              <a href="metas-reportes.html" class="btn btn-ghost btn-sm">Reporte →</a>
             </div>
             <div class="card-body">
               <div class="chart-container">
                 <canvas id="chartComparativa"></canvas>
               </div>
               <div class="chart-legend">
-                <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8;"></span>Línea Base (Antes)</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#059669;"></span>Periodo Actual (Después)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8;"></span>Antes (Línea Base)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#059669;"></span>Después (Actual)</span>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Fugas pendientes y Meta activa -->
-        <section class="grid grid-split">
+        <!-- Fugas Activas y Metas -->
+        <section class="grid grid-split mb-3">
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">🚨 Fugas Pendientes y En Proceso</h2>
-              <a href="fugas.html" class="btn btn-outline btn-sm">Ver todas →</a>
+              <h2 class="card-title">🚨 Fugas Activas y Desperdicio Estimado</h2>
+              <a href="fugas.html" class="btn btn-outline btn-sm">Atender fugas →</a>
             </div>
             <div class="card-body compact">
               <div class="table-wrap">
@@ -96,8 +135,8 @@
                       <th>Folio</th>
                       <th>Ubicación</th>
                       <th>Prioridad</th>
+                      <th class="text-right">Desperdicio est.</th>
                       <th>Estado</th>
-                      <th>Fecha</th>
                     </tr>
                   </thead>
                   <tbody id="dashLeaksBody"></tbody>
@@ -112,6 +151,17 @@
               <a href="metas-reportes.html" class="btn btn-outline btn-sm">Configurar metas</a>
             </div>
             <div class="card-body" id="dashGoalsBox"></div>
+          </div>
+        </section>
+
+        <!-- Vista general de la arquitectura del sistema (Esquema inferior del PDF) -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">🧩 Vista General de la Arquitectura del Sistema Gota-0</h2>
+            <span class="badge badge-primary" id="archStatusBadge">Arquitectura Activa</span>
+          </div>
+          <div class="card-body">
+            <div class="arch-flow" id="archFlowBox"></div>
           </div>
         </section>
       </main>

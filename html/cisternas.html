@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cisternas y Niveles · Gota-0 CBTis 166</title>
+  <title>Cisternas y Tinacos · Gota-0 CBTis 166</title>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/hydraulic-map.css">
 </head>
 <body>
   <div class="app-shell">
@@ -18,13 +19,40 @@
       <main class="page-content">
         <div class="page-header">
           <div>
-            <h1>Cisternas y Lecturas de Nivel</h1>
-            <p>Control de infraestructura hidráulica, disponibilidad de agua y alertas por bajo nivel (RF-03, RF-04, RF-12).</p>
+            <h1>Cisternas y Tinacos del Plantel</h1>
+            <p>Monitoreo de las 2 cisternas (50,000 L y 35,000 L) y los 8 tinacos de 1,200 L distribuidos en los 4 edificios (RF-03, RF-04, RF-12).</p>
+          </div>
+          <div class="tab-pills no-print" id="depositFilterTabs">
+            <button type="button" class="tab-pill active" data-dep-tab="todos">Todos (10)</button>
+            <button type="button" class="tab-pill" data-dep-tab="Cisterna">Cisternas (2 · 85,000 L)</button>
+            <button type="button" class="tab-pill" data-dep-tab="Tinaco">Tinacos (8 · 9,600 L)</button>
           </div>
         </div>
 
-        <!-- Tarjetas visuales de Cisternas -->
-        <section class="grid grid-3 mb-3" id="cisternCardsGrid"></section>
+        <!-- KPIs de Almacenamiento -->
+        <section class="grid grid-kpi mb-3" id="storageKpiGrid"></section>
+
+        <!-- Sección de Cisternas Principales -->
+        <section class="card mb-3" id="sectionCisternas">
+          <div class="card-header">
+            <h2 class="card-title">💧 Cisternas Subterráneas (50,000 L y 35,000 L)</h2>
+            <span class="badge badge-primary" id="badgeCapCisternas">85,000 L</span>
+          </div>
+          <div class="card-body">
+            <div class="grid grid-2" id="cisternCardsGrid"></div>
+          </div>
+        </section>
+
+        <!-- Sección de 8 Tinacos agrupados en 4 Edificios -->
+        <section class="card mb-3" id="sectionTinacos">
+          <div class="card-header">
+            <h2 class="card-title">🏫 Tinacos por Edificio (8 Tinacos de 1,200 L · 2 por edificio)</h2>
+            <span class="badge badge-eco" id="badgeCapTinacos">9,600 L</span>
+          </div>
+          <div class="card-body">
+            <div class="grid grid-2" id="tinacosByBuildingGrid"></div>
+          </div>
+        </section>
 
         <!-- Formularios (solo roles con permiso) -->
         <section class="grid grid-2 mb-3" id="cisternFormsSection">
@@ -36,7 +64,7 @@
               <form id="readingForm">
                 <div class="form-grid">
                   <div class="form-group">
-                    <label class="form-label" for="lectCisterna">Cisterna <span class="req">*</span></label>
+                    <label class="form-label" for="lectCisterna">Depósito (Cisterna o Tinaco) <span class="req">*</span></label>
                     <select id="lectCisterna" class="form-control" required></select>
                   </div>
                   <div class="form-group">
@@ -51,7 +79,7 @@
                   </div>
                   <div class="form-group full">
                     <label class="form-label" for="lectObs">Observaciones</label>
-                    <input type="text" id="lectObs" class="form-control" placeholder="Ej. Revisión turno matutino, sin anomalías">
+                    <input type="text" id="lectObs" class="form-control" placeholder="Ej. Revisión turno matutino, flotador en buen estado">
                   </div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block mt-2">Guardar lectura de nivel</button>
@@ -61,22 +89,39 @@
 
           <div class="card" id="cardCisternForm">
             <div class="card-header">
-              <h2 class="card-title">🏗️ Registrar Nueva Cisterna (RF-03)</h2>
+              <h2 class="card-title">🏗️ Registrar Nuevo Depósito (RF-03)</h2>
             </div>
             <div class="card-body">
               <form id="cisternForm">
                 <div class="form-grid">
-                  <div class="form-group full">
-                    <label class="form-label" for="cisNombre">Nombre de la cisterna <span class="req">*</span></label>
-                    <input type="text" id="cisNombre" class="form-control" placeholder="Ej. Cisterna Edificio C" required>
-                  </div>
-                  <div class="form-group full">
-                    <label class="form-label" for="cisUbicacion">Ubicación en el plantel <span class="req">*</span></label>
-                    <input type="text" id="cisUbicacion" class="form-control" placeholder="Ej. Zona Laboratorios" required>
+                  <div class="form-group">
+                    <label class="form-label" for="cisTipo">Tipo <span class="req">*</span></label>
+                    <select id="cisTipo" class="form-control">
+                      <option value="Cisterna">Cisterna</option>
+                      <option value="Tinaco">Tinaco</option>
+                    </select>
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="cisCapacidad">Capacidad total (Litros) <span class="req">*</span></label>
-                    <input type="number" id="cisCapacidad" class="form-control" min="500" step="500" placeholder="20000" required>
+                    <label class="form-label" for="cisEdificio">Edificio / Zona <span class="req">*</span></label>
+                    <select id="cisEdificio" class="form-control">
+                      <option value="General">General (Patio / Red Principal)</option>
+                      <option value="Edificio A">Edificio A</option>
+                      <option value="Edificio B">Edificio B</option>
+                      <option value="Edificio C">Edificio C</option>
+                      <option value="Edificio D">Edificio D</option>
+                    </select>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="cisNombre">Nombre del depósito <span class="req">*</span></label>
+                    <input type="text" id="cisNombre" class="form-control" placeholder="Ej. Tinaco D-3 o Cisterna Auxiliar" required>
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label" for="cisUbicacion">Ubicación exacta <span class="req">*</span></label>
+                    <input type="text" id="cisUbicacion" class="form-control" placeholder="Ej. Azotea Edificio C" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cisCapacidad">Capacidad (Litros) <span class="req">*</span></label>
+                    <input type="number" id="cisCapacidad" class="form-control" min="200" step="100" value="1200" required>
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="cisEstado">Estado</label>
@@ -87,7 +132,7 @@
                     </select>
                   </div>
                 </div>
-                <button type="submit" class="btn btn-eco btn-block mt-2">Agregar cisterna</button>
+                <button type="submit" class="btn btn-eco btn-block mt-2">Agregar depósito</button>
               </form>
             </div>
           </div>
@@ -99,7 +144,7 @@
             <h2 class="card-title">📋 Historial de Lecturas de Nivel</h2>
             <div class="flex gap-1 items-center">
               <select id="filterLectCisterna" class="form-control" style="width:auto;padding:.38rem .65rem;font-size:.84rem;">
-                <option value="">Todas las cisternas</option>
+                <option value="">Todos los depósitos</option>
               </select>
             </div>
           </div>
@@ -109,7 +154,8 @@
                 <thead>
                   <tr>
                     <th>Fecha y hora</th>
-                    <th>Cisterna</th>
+                    <th>Depósito</th>
+                    <th>Tipo / Edificio</th>
                     <th>Nivel (%)</th>
                     <th>Volumen aprox.</th>
                     <th>Registró</th>

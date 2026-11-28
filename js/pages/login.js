@@ -41,13 +41,19 @@
       );
     }).join('');
 
-    grid.addEventListener('click', function (ev) {
+    grid.addEventListener('click', async function (ev) {
       const btn = ev.target.closest('.demo-btn');
       if (!btn) return;
       correoInput.value = btn.getAttribute('data-mail');
       passInput.value = 'simcra123';
       errorBox.classList.add('hidden');
-      correoInput.focus();
+      try {
+        const user = await SIMCRA.auth.login(correoInput.value, passInput.value);
+        window.location.href = SIMCRA.auth.getHomeForUser(user);
+      } catch (err) {
+        errorText.textContent = err.message || 'Error al iniciar sesión.';
+        errorBox.classList.remove('hidden');
+      }
     });
 
     form.addEventListener('submit', async function (ev) {

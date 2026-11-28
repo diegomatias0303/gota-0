@@ -1,6 +1,5 @@
 /* ==========================================================================
-   SIMCRA - Conexión a PostgreSQL e Inicialización de Esquema (server/db.js)
-   Compatible con Render PostgreSQL, Neon, Supabase y PostgreSQL local
+   Gota-0 - Conexión a PostgreSQL e Inicialización / Migración Automática
    ========================================================================== */
 
 'use strict';
@@ -9,7 +8,6 @@ const fs = require('fs');
 const path = require('path');
 const { Pool, types } = require('pg');
 
-// Mantener DATE como 'YYYY-MM-DD', TIMESTAMP como 'YYYY-MM-DDTHH:mm' y NUMERIC como número
 types.setTypeParser(1700, (val) => (val === null ? null : parseFloat(val)));
 types.setTypeParser(1082, (val) => val);
 types.setTypeParser(1114, (val) => (val ? String(val).replace(' ', 'T').slice(0, 16) : ''));
@@ -19,7 +17,6 @@ const connectionString = process.env.DATABASE_URL || '';
 function shouldUseSsl(urlStr) {
   if (process.env.PGSSL === 'false') return false;
   if (process.env.PGSSL === 'true') return true;
-  // Render, Neon y Supabase requieren SSL; localhost suele ir sin SSL
   return Boolean(urlStr) && !/localhost|127\.0\.0\.1/i.test(urlStr);
 }
 
@@ -44,15 +41,30 @@ async function query(text, params) {
 }
 
 /**
- * Ejecuta sql/01_schema_postgres.sql y si la BD está vacía siembra los datos iniciales.
+ * Ejecuta sql/01_schema_postgres.sql.
+ * Si la BD está vacía o todavía tiene el demo antiguo de 3 cisternas sin los 8 tinacos,
+ * actualiza automáticamente a la infraestructura real del CBTis 166:
+ * 2 cisternas (50,000 L y 35,000 L) + 8 tinacos de 1,200 L (2 por edificio).
  */
 async function initDatabase(seedFn) {
   const schemaPath = path.join(__dirname, '..', 'sql', '01_schema_postgres.sql');
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
   await pool.query(schemaSql);
 
-  const { rows } = await pool.query('SELECT COUNT(*)::int AS total FROM usuario');
-  if (rows[0].total === 0 && typeof seedFn === 'function') {
+  const { rows: userRows } = await pool.query('SELECT COUNT(*)::int AS total FROM usuario');
+  if (userRows[0].total === 0 && typeof seedFn === 'function') {
+    await seedFn(pool);
+    return;
+  }
+
+  // Migración automática si existe la versión anterior de 3 cisternas sin tinacos
+  const { rows: tinacoRows } = await pool.query("SELECT COUNT(*)::int AS total FROM cisterna WHERE tipo = 'Tinaco'");
+  const { rows: oldCisRows } = await pool.query("SELECT COUNT(*)::int AS total FROM cisterna WHERE nombre = 'Cisterna Talleres'");
+  if (tinacoRows[0].total === 0 && oldCisRows[0].total > 0 && typeof seedFn === 'function') {
+    console.log('[Gota-0] Actualizando BD demo anterior a 2 cisternas (50k/35k) + 8 tinacos (1,200 L)...');
+    await pool.query(
+      'TRUNCATE TABLE mantenimiento, fuga, pipa, consumo, lectura, cisterna, meta, bitacora, usuario RESTART IDENTITY CASCADE'
+    );
     await seedFn(pool);
   }
 }

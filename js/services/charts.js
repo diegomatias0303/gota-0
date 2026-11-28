@@ -101,9 +101,9 @@
         ctx.restore();
 
         ctx.fillStyle = '#dc2626';
-        ctx.textAlign = 'right';
+        ctx.textAlign = 'left';
         ctx.font = '600 10.5px Segoe UI, sans-serif';
-        ctx.fillText(opts.thresholdLabel || 'Umbral', w - pad.right - 2, ty - 8);
+        ctx.fillText(opts.thresholdLabel || 'Umbral', pad.left + 6, ty - 8);
       }
 
       // Coordenadas de puntos
@@ -254,6 +254,63 @@
         ctx.textBaseline = 'top';
         ctx.fillText(lbl, pad.left + gIdx * groupW + groupW / 2, pad.top + plotH + 10);
       });
+    },
+
+    /**
+     * Gráfica de Dona/Anillo (ej. Distribución de Consumo vs Litros Desperdiciados vs Ahorro).
+     */
+    drawDonutChart: function (canvas, opts) {
+      if (!canvas) return;
+      const setup = prepareCanvas(canvas);
+      const ctx = setup.ctx;
+      const w = setup.width;
+      const h = setup.height;
+
+      const segments = (opts.segments || []).filter(function (s) { return Number(s.value) > 0; });
+      const total = segments.reduce(function (sum, s) { return sum + Number(s.value); }, 0);
+
+      if (!total) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '13px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Sin datos disponibles.', w / 2, h / 2);
+        return;
+      }
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const outerR = Math.min(w, h) * 0.42;
+      const innerR = outerR * 0.62;
+      let startAngle = -Math.PI / 2;
+
+      segments.forEach(function (seg) {
+        const slice = (Number(seg.value) / total) * Math.PI * 2;
+        const endAngle = startAngle + slice;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, startAngle, endAngle);
+        ctx.arc(cx, cy, innerR, endAngle, startAngle, true);
+        ctx.closePath();
+        ctx.fillStyle = seg.color || '#0284c7';
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        startAngle = endAngle;
+      });
+
+      // Texto central
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 18px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(opts.centerValue || '', cx, cy - 8);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 11px Segoe UI, sans-serif';
+      ctx.fillText(opts.centerLabel || '', cx, cy + 12);
     }
   };
 })(window);

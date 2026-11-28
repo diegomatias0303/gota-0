@@ -178,9 +178,14 @@
         const fecha_reporte = SIMCRA.ui.nowDateTimeISO();
         const folio = buildFolio(snapshot.fugas);
 
+        const matchEd = String(ubicacion).match(/Edificio [A-D]/i);
+        const edificio = matchEd ? matchEd[0] : 'General';
+        const litrosEst = prioridad === 'Alta' ? 900 : (prioridad === 'Media' ? 400 : 150);
+
         await SIMCRA.repo.create('fugas', {
           folio: folio,
           ubicacion: ubicacion,
+          edificio: edificio,
           tipo: tipo,
           descripcion: descripcion,
           fotografia: pendingPhotoDataUrl,
@@ -188,6 +193,7 @@
           prioridad: prioridad,
           estado: 'Pendiente',
           fecha_atencion: '',
+          litros_desperdiciados_est: litrosEst,
           usuario_reporta: currentUser.nombre
         }, {
           modulo: 'Fugas',

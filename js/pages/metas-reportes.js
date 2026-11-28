@@ -90,6 +90,15 @@
         good: true
       },
       {
+        label: 'Litros desperdiciados estimados por fugas',
+        antes: SIMCRA.ui.fmtLiters(impact.antes.litrosDesperdiciados),
+        despues: SIMCRA.ui.fmtLiters(impact.despues.litrosDesperdiciados),
+        delta: impact.antes.litrosDesperdiciados >= impact.despues.litrosDesperdiciados
+          ? ('-' + SIMCRA.ui.fmtLiters(impact.antes.litrosDesperdiciados - impact.despues.litrosDesperdiciados) + ' menos desperdicio')
+          : ('+' + SIMCRA.ui.fmtLiters(impact.despues.litrosDesperdiciados - impact.antes.litrosDesperdiciados)),
+        good: impact.antes.litrosDesperdiciados >= impact.despues.litrosDesperdiciados
+      },
+      {
         label: 'Tiempo promedio de atención a fugas',
         antes: SIMCRA.ui.fmtHours(impact.antes.tiempoPromedioAtencionHoras),
         despues: SIMCRA.ui.fmtHours(impact.despues.tiempoPromedioAtencionHoras),

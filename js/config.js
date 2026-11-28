@@ -25,8 +25,10 @@
     API_BASE_URL: (global.__SIMCRA_ENV__ && global.__SIMCRA_ENV__.API_BASE_URL) || '/api',
     DB_LABEL: (global.__SIMCRA_ENV__ && global.__SIMCRA_ENV__.DB_LABEL) || 'Local (Listo para PostgreSQL)',
 
-    STORAGE_KEY: 'simcra_cbtis166_db_v1',
+    STORAGE_KEY: 'gota0_cbtis166_db_v2',
     SESSION_KEY: 'simcra_cbtis166_session_v1',
+
+    EDIFICIOS: ['Edificio A', 'Edificio B', 'Edificio C', 'Edificio D'],
 
     DEFAULT_SETTINGS: {
       poblacion_alumnos: 1200,
@@ -177,17 +179,18 @@
     UBICACIONES_CAMPUS: [
       'Edificio A - Sanitarios Hombres',
       'Edificio A - Sanitarios Mujeres',
+      'Edificio A - Azotea (Tinacos A-1 / A-2)',
       'Edificio B - Sanitarios Planta Baja',
       'Edificio B - Sanitarios Planta Alta',
+      'Edificio B - Azotea (Tinacos B-1 / B-2)',
       'Edificio C - Laboratorios',
-      'Bebederos Centrales (Explanada)',
-      'Cafetería Escolar',
-      'Área Verde y Jardines',
-      'Cisterna Principal (Administrativo)',
-      'Cisterna Norte (Edificios A y B)',
-      'Cisterna Talleres',
-      'Talleres Técnicos',
-      'Llave Exterior / Estacionamiento'
+      'Edificio C - Bebederos Centrales',
+      'Edificio C - Azotea (Tinacos C-1 / C-2)',
+      'Edificio D - Talleres Técnicos',
+      'Edificio D - Área Verde y Jardines',
+      'Edificio D - Azotea (Tinacos D-1 / D-2)',
+      'Cisterna Principal (50k) · Bomba',
+      'Cisterna Secundaria (35k) · Bomba'
     ],
 
     TIPOS_FUGA: [

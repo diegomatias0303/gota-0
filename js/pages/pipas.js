@@ -99,8 +99,9 @@
   async function refresh() {
     snapshot = await SIMCRA.repo.getAllSnapshot();
 
-    document.getElementById('pipaCisterna').innerHTML = (snapshot.cisternas || []).map(function (c) {
-      return '<option value="' + c.id_cisterna + '">' + SIMCRA.ui.esc(c.nombre) + '</option>';
+    const soloCisternas = (snapshot.cisternas || []).filter(function (c) { return (c.tipo || 'Cisterna') === 'Cisterna'; });
+    document.getElementById('pipaCisterna').innerHTML = (soloCisternas.length ? soloCisternas : (snapshot.cisternas || [])).map(function (c) {
+      return '<option value="' + c.id_cisterna + '">' + SIMCRA.ui.esc(c.nombre) + ' (' + SIMCRA.ui.fmtLiters(c.capacidad) + ')</option>';
     }).join('');
 
     const months = {};

@@ -1,11 +1,8 @@
 -- ============================================================================
--- SIMCRA - Esquema de Base de Datos en PostgreSQL
+-- Gota-0 (SIMCRA) - Esquema de Base de Datos en PostgreSQL
 -- Sistema Web para el Monitoreo, Control y Reducción del Consumo de Agua
--- Plantel: CBTis No. 166 | Basado en la Sección 12 del documento de proyecto
+-- Plantel: CBTis No. 166 | 2 Cisternas (50,000 L y 35,000 L) + 8 Tinacos (1,200 L)
 -- ============================================================================
-
--- Crear base de datos (ejecutar aparte si aún no existe):
--- CREATE DATABASE simcra_cbtis166 ENCODING 'UTF8';
 
 BEGIN;
 
@@ -14,7 +11,7 @@ CREATE TABLE IF NOT EXISTS usuario (
     id_usuario   SERIAL PRIMARY KEY,
     nombre       VARCHAR(120) NOT NULL,
     correo       VARCHAR(150) NOT NULL UNIQUE,
-    contrasena   VARCHAR(255) NOT NULL, -- Almacenar siempre hash (bcrypt / argon2 / sha256)
+    contrasena   VARCHAR(255) NOT NULL,
     rol          VARCHAR(30)  NOT NULL CHECK (
                      rol IN ('administrador', 'direccion', 'administracion',
                              'mantenimiento', 'docente', 'alumno', 'ambiental')
@@ -23,21 +20,27 @@ CREATE TABLE IF NOT EXISTS usuario (
     creado_en    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 2. Entidad: Cisterna (RF-03)
+-- 2. Entidad: Cisterna / Tinaco (RF-03)
 CREATE TABLE IF NOT EXISTS cisterna (
     id_cisterna  SERIAL PRIMARY KEY,
     nombre       VARCHAR(100) NOT NULL,
+    tipo         VARCHAR(20)  NOT NULL DEFAULT 'Cisterna' CHECK (tipo IN ('Cisterna', 'Tinaco')),
+    edificio     VARCHAR(60)  NOT NULL DEFAULT 'General',
     ubicacion    VARCHAR(180) NOT NULL,
     capacidad    INTEGER      NOT NULL CHECK (capacidad > 0), -- Litros
     estado       VARCHAR(20)  NOT NULL DEFAULT 'Activa' CHECK (estado IN ('Activa', 'Mantenimiento', 'Inactiva'))
 );
 
--- 3. Entidad: Lectura de nivel (RF-04, RF-12, Sección 11 preparada para sensores)
+-- Migración segura para bases ya creadas en Render
+ALTER TABLE cisterna ADD COLUMN IF NOT EXISTS tipo VARCHAR(20) NOT NULL DEFAULT 'Cisterna';
+ALTER TABLE cisterna ADD COLUMN IF NOT EXISTS edificio VARCHAR(60) NOT NULL DEFAULT 'General';
+
+-- 3. Entidad: Lectura de nivel (RF-04, RF-12, Segunda etapa sensores)
 CREATE TABLE IF NOT EXISTS lectura (
     id_lectura     SERIAL PRIMARY KEY,
     id_cisterna    INTEGER      NOT NULL REFERENCES cisterna(id_cisterna) ON DELETE CASCADE,
     fecha          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    nivel          NUMERIC(5,2) NOT NULL CHECK (nivel >= 0 AND nivel <= 100), -- Porcentaje 0..100
+    nivel          NUMERIC(5,2) NOT NULL CHECK (nivel >= 0 AND nivel <= 100),
     usuario        VARCHAR(120) NOT NULL,
     observaciones  TEXT,
     origen         VARCHAR(20)  NOT NULL DEFAULT 'Manual' CHECK (origen IN ('Manual', 'Sensor'))
@@ -48,12 +51,12 @@ CREATE INDEX IF NOT EXISTS idx_lectura_cisterna_fecha ON lectura (id_cisterna, f
 -- 4. Entidad: Consumo de agua (RF-05, RF-06, RF-13)
 CREATE TABLE IF NOT EXISTS consumo (
     id_consumo       SERIAL PRIMARY KEY,
-    fecha            DATE         NOT NULL,
-    id_cisterna      INTEGER      REFERENCES cisterna(id_cisterna) ON DELETE SET NULL,
+    fecha            DATE          NOT NULL,
+    id_cisterna      INTEGER       REFERENCES cisterna(id_cisterna) ON DELETE SET NULL,
     lectura_inicial  NUMERIC(12,2) DEFAULT 0 CHECK (lectura_inicial >= 0),
     lectura_final    NUMERIC(12,2) DEFAULT 0 CHECK (lectura_final >= lectura_inicial),
-    litros           INTEGER      NOT NULL CHECK (litros > 0),
-    periodo          CHAR(7)      NOT NULL, -- Formato YYYY-MM
+    litros           INTEGER       NOT NULL CHECK (litros > 0),
+    periodo          CHAR(7)       NOT NULL, -- Formato YYYY-MM
     observaciones    TEXT,
     usuario          VARCHAR(120)
 );
@@ -74,20 +77,25 @@ CREATE TABLE IF NOT EXISTS pipa (
 
 CREATE INDEX IF NOT EXISTS idx_pipa_fecha ON pipa (fecha DESC);
 
--- 6. Entidad: Fuga (RF-09, RF-10, RF-11, HU-06..08, HU-18, CP-03)
+-- 6. Entidad: Fuga (RF-09, RF-10, RF-11, HU-06..08, HU-18, CP-03 + litros desperdiciados)
 CREATE TABLE IF NOT EXISTS fuga (
-    id_fuga          SERIAL PRIMARY KEY,
-    folio            VARCHAR(30)  NOT NULL UNIQUE,
-    ubicacion        VARCHAR(180) NOT NULL,
-    tipo             VARCHAR(100) NOT NULL DEFAULT 'General',
-    descripcion      TEXT         NOT NULL,
-    fotografia       TEXT,        -- Ruta de archivo o URL / base64 comprimido
-    fecha_reporte    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    prioridad        VARCHAR(15)  NOT NULL CHECK (prioridad IN ('Alta', 'Media', 'Baja')),
-    estado           VARCHAR(20)  NOT NULL DEFAULT 'Pendiente' CHECK (estado IN ('Pendiente', 'En proceso', 'Atendida')),
-    fecha_atencion   TIMESTAMP,
-    usuario_reporta  VARCHAR(120) NOT NULL
+    id_fuga                    SERIAL PRIMARY KEY,
+    folio                      VARCHAR(30)  NOT NULL UNIQUE,
+    ubicacion                  VARCHAR(180) NOT NULL,
+    edificio                   VARCHAR(60)  NOT NULL DEFAULT 'Edificio A',
+    tipo                       VARCHAR(100) NOT NULL DEFAULT 'General',
+    descripcion                TEXT         NOT NULL,
+    fotografia                 TEXT,
+    fecha_reporte              TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    prioridad                  VARCHAR(15)  NOT NULL CHECK (prioridad IN ('Alta', 'Media', 'Baja')),
+    estado                     VARCHAR(20)  NOT NULL DEFAULT 'Pendiente' CHECK (estado IN ('Pendiente', 'En proceso', 'Atendida')),
+    fecha_atencion             TIMESTAMP,
+    litros_desperdiciados_est  INTEGER      NOT NULL DEFAULT 350 CHECK (litros_desperdiciados_est >= 0),
+    usuario_reporta            VARCHAR(120) NOT NULL
 );
+
+ALTER TABLE fuga ADD COLUMN IF NOT EXISTS edificio VARCHAR(60) NOT NULL DEFAULT 'Edificio A';
+ALTER TABLE fuga ADD COLUMN IF NOT EXISTS litros_desperdiciados_est INTEGER NOT NULL DEFAULT 350;
 
 CREATE INDEX IF NOT EXISTS idx_fuga_estado_prioridad ON fuga (estado, prioridad, fecha_reporte DESC);
 
@@ -105,14 +113,14 @@ CREATE TABLE IF NOT EXISTS mantenimiento (
 -- 8. Entidad: Meta de reducción (RF-18, HU-20)
 CREATE TABLE IF NOT EXISTS meta (
     id_meta               SERIAL PRIMARY KEY,
-    periodo               CHAR(7)      NOT NULL, -- Formato YYYY-MM
+    periodo               CHAR(7)      NOT NULL,
     porcentaje_reduccion  NUMERIC(5,2) NOT NULL CHECK (porcentaje_reduccion > 0 AND porcentaje_reduccion <= 100),
     consumo_base          INTEGER      DEFAULT 0,
     consumo_objetivo      INTEGER      NOT NULL CHECK (consumo_objetivo > 0),
     descripcion           TEXT
 );
 
--- 9. Bitácora de auditoría (RF-20, RNF Auditoría)
+-- 9. Bitácora de auditoría (RF-20)
 CREATE TABLE IF NOT EXISTS bitacora (
     id_bitacora  SERIAL PRIMARY KEY,
     fecha        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -123,7 +131,7 @@ CREATE TABLE IF NOT EXISTS bitacora (
     detalle      TEXT         NOT NULL
 );
 
--- 10. Parámetros del plantel (población, umbrales RF-12/RF-13, periodos Antes/Después)
+-- 10. Parámetros del plantel
 CREATE TABLE IF NOT EXISTS configuracion (
     clave        VARCHAR(60) PRIMARY KEY,
     valor        VARCHAR(120) NOT NULL,
@@ -131,13 +139,16 @@ CREATE TABLE IF NOT EXISTS configuracion (
 );
 
 -- ============================================================================
--- Vistas Analíticas para el Dashboard y Reportes (RF-14, RF-16, RF-17)
+-- Vistas Analíticas para Dashboard y DBeaver
 -- ============================================================================
 
-CREATE OR REPLACE VIEW vw_nivel_actual_cisternas AS
+DROP VIEW IF EXISTS vw_nivel_actual_cisternas;
+CREATE VIEW vw_nivel_actual_cisternas AS
 SELECT DISTINCT ON (c.id_cisterna)
     c.id_cisterna,
     c.nombre,
+    c.tipo,
+    c.edificio,
     c.ubicacion,
     c.capacidad,
     c.estado,
@@ -171,15 +182,17 @@ ORDER BY periodo DESC;
 CREATE OR REPLACE VIEW vw_fugas_por_zona AS
 SELECT
     ubicacion,
+    edificio,
     COUNT(*) AS total_reportes,
     COUNT(*) FILTER (WHERE estado <> 'Atendida') AS activas,
+    SUM(litros_desperdiciados_est) AS litros_desperdiciados_est,
     ROUND(
         AVG(EXTRACT(EPOCH FROM (fecha_atencion - fecha_reporte)) / 3600.0)
         FILTER (WHERE estado = 'Atendida' AND fecha_atencion IS NOT NULL),
         1
     ) AS tiempo_promedio_horas
 FROM fuga
-GROUP BY ubicacion
+GROUP BY ubicacion, edificio
 ORDER BY total_reportes DESC;
 
 COMMIT;

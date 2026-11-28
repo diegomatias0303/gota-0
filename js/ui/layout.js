@@ -9,8 +9,8 @@
 
   const NAV_ITEMS = [
     { section: 'Monitoreo' },
-    { key: 'dashboard', href: 'dashboard.html', label: 'Dashboard', icon: '📊' },
-    { key: 'cisternas', href: 'cisternas.html', label: 'Cisternas y Niveles', icon: '💧' },
+    { key: 'dashboard', href: 'dashboard.html', label: 'Dashboard y Mapa', icon: '🗺️' },
+    { key: 'cisternas', href: 'cisternas.html', label: 'Cisternas y Tinacos', icon: '💧' },
     { key: 'consumo', href: 'consumo.html', label: 'Registro de Consumo', icon: '📈' },
     { section: 'Operación y Abasto' },
     { key: 'pipas', href: 'pipas.html', label: 'Pipas y Gastos', icon: '🚛' },

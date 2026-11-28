@@ -153,28 +153,30 @@ app.get('/api/cisternas', asyncHandler(async (req, res) => {
 }));
 
 app.post('/api/cisternas', asyncHandler(async (req, res) => {
-  const { nombre, ubicacion, capacidad, estado } = req.body;
+  const { nombre, tipo, edificio, ubicacion, capacidad, estado } = req.body;
   const { rows } = await db.query(
-    'INSERT INTO cisterna (nombre, ubicacion, capacidad, estado) VALUES ($1, $2, $3, $4) RETURNING *',
-    [nombre, ubicacion, Number(capacidad), estado || 'Activa']
+    'INSERT INTO cisterna (nombre, tipo, edificio, ubicacion, capacidad, estado) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
+    [nombre, tipo || 'Cisterna', edificio || 'General', ubicacion, Number(capacidad), estado || 'Activa']
   );
   res.status(201).json(rows[0]);
 }));
 
 app.put('/api/cisternas/:id', asyncHandler(async (req, res) => {
   const id = Number(req.params.id);
-  const { nombre, ubicacion, capacidad, estado } = req.body;
+  const { nombre, tipo, edificio, ubicacion, capacidad, estado } = req.body;
   const { rows } = await db.query(
     `UPDATE cisterna
      SET nombre    = COALESCE($1, nombre),
-         ubicacion = COALESCE($2, ubicacion),
-         capacidad = COALESCE($3, capacidad),
-         estado    = COALESCE($4, estado)
-     WHERE id_cisterna = $5
+         tipo      = COALESCE($2, tipo),
+         edificio  = COALESCE($3, edificio),
+         ubicacion = COALESCE($4, ubicacion),
+         capacidad = COALESCE($5, capacidad),
+         estado    = COALESCE($6, estado)
+     WHERE id_cisterna = $7
      RETURNING *`,
-    [nombre || null, ubicacion || null, capacidad !== undefined ? Number(capacidad) : null, estado || null, id]
+    [nombre || null, tipo || null, edificio || null, ubicacion || null, capacidad !== undefined ? Number(capacidad) : null, estado || null, id]
   );
-  if (!rows[0]) return res.status(404).json({ error: 'Cisterna no encontrada.' });
+  if (!rows[0]) return res.status(404).json({ error: 'Depósito no encontrado.' });
   res.json(rows[0]);
 }));
 
@@ -259,13 +261,17 @@ app.get('/api/fugas', asyncHandler(async (req, res) => {
 }));
 
 app.post('/api/fugas', asyncHandler(async (req, res) => {
-  const { folio, ubicacion, tipo, descripcion, fotografia, fecha_reporte, prioridad, estado, fecha_atencion, usuario_reporta } = req.body;
+  const {
+    folio, ubicacion, edificio, tipo, descripcion, fotografia,
+    fecha_reporte, prioridad, estado, fecha_atencion, litros_desperdiciados_est, usuario_reporta
+  } = req.body;
   const { rows } = await db.query(
-    `INSERT INTO fuga (folio, ubicacion, tipo, descripcion, fotografia, fecha_reporte, prioridad, estado, fecha_atencion, usuario_reporta)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
+    `INSERT INTO fuga (folio, ubicacion, edificio, tipo, descripcion, fotografia, fecha_reporte, prioridad, estado, fecha_atencion, litros_desperdiciados_est, usuario_reporta)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
     [
       folio,
       ubicacion,
+      edificio || 'General',
       tipo || 'General',
       descripcion,
       fotografia || '',
@@ -273,6 +279,7 @@ app.post('/api/fugas', asyncHandler(async (req, res) => {
       prioridad,
       estado || 'Pendiente',
       normalizeTimestamp(fecha_atencion),
+      Number(litros_desperdiciados_est || (prioridad === 'Alta' ? 900 : prioridad === 'Media' ? 400 : 150)),
       usuario_reporta || 'Comunidad'
     ]
   );

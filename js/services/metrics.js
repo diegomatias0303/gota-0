@@ -95,6 +95,9 @@
 
       const fugasAtendidas = fugas.filter(function (f) { return f.estado === 'Atendida'; });
       const fugasPendientes = fugas.filter(function (f) { return f.estado !== 'Atendida'; });
+      const litrosDesperdiciados = fugas.reduce(function (s, f) {
+        return s + (Number(f.litros_desperdiciados_est) || 350);
+      }, 0);
 
       const horasAtencion = fugasAtendidas
         .map(function (f) {
@@ -122,7 +125,61 @@
         numFugas: fugas.length,
         fugasAtendidas: fugasAtendidas.length,
         fugasPendientes: fugasPendientes.length,
+        litrosDesperdiciados: litrosDesperdiciados,
         tiempoPromedioAtencionHoras: tiempoPromedioAtencionHoras
+      };
+    },
+
+    /**
+     * Resumen hidráulico del plantel: 2 cisternas (50k y 35k) + 8 tinacos (2 por edificio) + fugas por edificio.
+     */
+    getHydraulicSummary: function (snapshot) {
+      const all = this.getLatestCisternLevels(snapshot.cisternas, snapshot.lecturas, snapshot.settings);
+      const cisternas = all.filter(function (d) { return (d.tipo || 'Cisterna') === 'Cisterna'; });
+      const tinacos = all.filter(function (d) { return d.tipo === 'Tinaco'; });
+
+      const capCisternas = cisternas.reduce(function (s, c) { return s + (Number(c.capacidad) || 0); }, 0);
+      const dispCisternas = cisternas.reduce(function (s, c) { return s + (Number(c.litrosDisponibles) || 0); }, 0);
+      const capTinacos = tinacos.reduce(function (s, t) { return s + (Number(t.capacidad) || 0); }, 0);
+      const dispTinacos = tinacos.reduce(function (s, t) { return s + (Number(t.litrosDisponibles) || 0); }, 0);
+
+      const edificiosNames = (SIMCRA.config && SIMCRA.config.EDIFICIOS) || ['Edificio A', 'Edificio B', 'Edificio C', 'Edificio D'];
+      const fugasActivas = (snapshot.fugas || []).filter(function (f) { return f.estado !== 'Atendida'; });
+
+      const edificios = edificiosNames.map(function (edName, idx) {
+        const tList = tinacos.filter(function (t) { return t.edificio === edName; });
+        const fList = fugasActivas.filter(function (f) {
+          return f.edificio === edName || String(f.ubicacion || '').indexOf(edName) !== -1;
+        });
+        const cap = tList.reduce(function (s, t) { return s + (Number(t.capacidad) || 0); }, 0);
+        const disp = tList.reduce(function (s, t) { return s + (Number(t.litrosDisponibles) || 0); }, 0);
+        return {
+          nombre: edName,
+          cisternaOrigen: idx < 2 ? 'Cisterna Principal (50k)' : 'Cisterna Secundaria (35k)',
+          tinacos: tList,
+          fugasActivas: fList,
+          capacidad: cap,
+          disponible: disp,
+          porcentaje: cap > 0 ? Math.round((disp / cap) * 100) : 0
+        };
+      });
+
+      const capTotal = capCisternas + capTinacos;
+      const dispTotal = dispCisternas + dispTinacos;
+
+      return {
+        all: all,
+        cisternas: cisternas,
+        tinacos: tinacos,
+        edificios: edificios,
+        capCisternas: capCisternas,
+        dispCisternas: dispCisternas,
+        capTinacos: capTinacos,
+        dispTinacos: dispTinacos,
+        capTotal: capTotal,
+        dispTotal: dispTotal,
+        pctTotal: capTotal > 0 ? Math.round((dispTotal / capTotal) * 100) : 0,
+        fugasGenerales: fugasActivas.filter(function (f) { return !f.edificio || f.edificio === 'General'; })
       };
     },
 

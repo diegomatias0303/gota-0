@@ -1,0 +1,551 @@
+/* ==========================================================================
+   Gota-0 - Estilos del Mapa Hidráulico en Vivo y Panel de Telemetría
+   2 Cisternas (50,000 L y 35,000 L) + 4 Edificios con 8 Tinacos (1,200 L)
+   ========================================================================== */
+
+/* Ticker compacto de alertas en la parte superior */
+.alert-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 1rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, #fef2f2 0%, #fffbeb 100%);
+  border: 1px solid #fecaca;
+  margin-bottom: 1.15rem;
+}
+
+.alert-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.alert-pulse-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6);
+  animation: pulseRing 1.8s infinite;
+}
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+  70% { box-shadow: 0 0 0 9px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+/* Panel principal del Mapa Hidráulico */
+.hydraulic-panel {
+  background: linear-gradient(155deg, #0b1f38 0%, #102d52 55%, #0e385c 100%);
+  border-radius: var(--radius-xl);
+  padding: 1.35rem;
+  color: #ffffff;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 1.35rem;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  position: relative;
+  overflow: hidden;
+}
+
+.hydraulic-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hydraulic-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hydraulic-sub {
+  font-size: 0.8rem;
+  color: #93c5fd;
+  margin: 0.15rem 0 0;
+}
+
+.hydraulic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.telemetry-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.34rem 0.72rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(147, 197, 253, 0.28);
+  color: #e0f2fe;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-pill.live {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #a7f3d0;
+}
+
+.btn-sim {
+  background: rgba(56, 189, 248, 0.18);
+  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-radius: var(--radius-full);
+  padding: 0.38rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-sim:hover {
+  background: rgba(56, 189, 248, 0.32);
+}
+
+.btn-sim.active {
+  background: #10b981;
+  border-color: #34d399;
+  color: #06281e;
+}
+
+/* Fila superior: 2 Cisternas subterráneas (50,000 L y 35,000 L) */
+.cisterns-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.hc-cistern-box {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(147, 197, 253, 0.22);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.hc-cistern-box:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.hc-cistern-box.critical {
+  border-color: rgba(248, 113, 113, 0.7);
+  background: rgba(220, 38, 38, 0.13);
+}
+
+.hc-tank-lg {
+  width: 92px;
+  height: 112px;
+  border-radius: 14px 14px 18px 18px;
+  border: 2.5px solid rgba(186, 230, 253, 0.55);
+  background: rgba(8, 24, 45, 0.65);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.hc-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  transition: height 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hc-wave::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: -50%;
+  width: 200%;
+  height: 14px;
+  background: radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.42) 25%, transparent 65%);
+  background-size: 28px 14px;
+  animation: waveSlide 3.2s linear infinite;
+}
+
+@keyframes waveSlide {
+  from { transform: translateX(0); }
+  to { transform: translateX(28px); }
+}
+
+.hc-wave.low {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+}
+
+.hc-wave.critical {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+}
+
+.hc-tank-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+.hc-tank-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.hc-tank-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 0.2rem;
+}
+
+.hc-tank-loc {
+  font-size: 0.78rem;
+  color: #bae6fd;
+  margin-bottom: 0.45rem;
+}
+
+.hc-tank-liters {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.hc-pump-row {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+}
+
+/* Tuberías animadas conectando Cisternas -> 4 Edificios */
+.pipe-manifold {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  padding: 0.55rem 0;
+  align-items: center;
+}
+
+.pipe-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pipe-line-h {
+  width: 78%;
+  height: 7px;
+  border-radius: 99px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.92) 0px,
+    rgba(56, 189, 248, 0.92) 14px,
+    rgba(14, 165, 233, 0.28) 14px,
+    rgba(14, 165, 233, 0.28) 26px
+  );
+  background-size: 52px 100%;
+  animation: pipeFlow 1.6s linear infinite;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+}
+
+.pipe-label {
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: #7dd3fc;
+  margin-top: 0.28rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+@keyframes pipeFlow {
+  from { background-position: 0 0; }
+  to { background-position: 52px 0; }
+}
+
+/* Fila inferior: 4 Edificios con sus 2 Tinacos de 1,200 L cada uno (8 en total) */
+.buildings-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.building-card {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(147, 197, 253, 0.2);
+  border-radius: var(--radius-lg);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  position: relative;
+}
+
+.building-card.has-leak {
+  border-color: rgba(248, 113, 113, 0.72);
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.building-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.building-name {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.building-leak-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  animation: pulseRing 1.8s infinite;
+}
+
+.building-ok-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: rgba(16, 185, 129, 0.24);
+  color: #6ee7b7;
+}
+
+.tinacos-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.tinaco-unit {
+  background: rgba(8, 24, 45, 0.52);
+  border: 1px solid rgba(186, 230, 253, 0.22);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.4rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.tinaco-unit:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+}
+
+.tinaco-cylinder {
+  width: 44px;
+  height: 54px;
+  margin: 0 auto 0.35rem;
+  border-radius: 10px 10px 8px 8px;
+  border: 2px solid rgba(186, 230, 253, 0.55);
+  background: rgba(15, 23, 42, 0.72);
+  position: relative;
+  overflow: hidden;
+}
+
+.tinaco-cylinder::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 25%;
+  right: 25%;
+  height: 4px;
+  background: rgba(186, 230, 253, 0.6);
+  border-radius: 0 0 3px 3px;
+  z-index: 3;
+}
+
+.tinaco-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  transition: height 0.7s ease;
+}
+
+.tinaco-fill.low { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); }
+.tinaco-fill.critical { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); }
+
+.tinaco-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.tinaco-name {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #e0f2fe;
+}
+
+.tinaco-liters {
+  font-size: 0.68rem;
+  color: #93c5fd;
+  font-variant-numeric: tabular-nums;
+}
+
+.building-foot {
+  font-size: 0.71rem;
+  color: #93c5fd;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.4rem;
+}
+
+/* Grilla 3x2 equilibrada para KPIs */
+.grid-kpi-6 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+/* Grilla de 3 gráficas */
+.grid-charts-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr) minmax(0, 1.05fr);
+  gap: 1.1rem;
+}
+
+/* Diagrama de arquitectura del sistema (Vista general del esquema PDF) */
+.arch-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.arch-node {
+  flex: 1 1 135px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.75rem;
+  text-align: center;
+}
+
+.arch-node.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.arch-node.eco {
+  border-color: #6ee7b7;
+  background: #ecfdf5;
+}
+
+.arch-node-icon {
+  font-size: 1.25rem;
+  margin-bottom: 0.2rem;
+}
+
+.arch-node-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-navy-900);
+}
+
+.arch-node-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.arch-arrow {
+  font-weight: 800;
+  color: var(--color-primary);
+  font-size: 1rem;
+}
+
+/* Tabs de filtro para Depósitos (Cisternas / Tinacos) */
+.tab-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.tab-pill {
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-pill.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+@media (max-width: 1180px) {
+  .buildings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-charts-3 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  .cisterns-stage,
+  .pipe-manifold,
+  .grid-kpi-6 { grid-template-columns: 1fr; }
+  .buildings-grid { grid-template-columns: 1fr; }
+  .arch-arrow { display: none; }
+}
