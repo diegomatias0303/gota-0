@@ -64,7 +64,7 @@
       datasets: [
         {
           label: 'Gasto mensual',
-          color: '#d97706',
+          color: '#e69500',
           values: months.map(function (m) { return byMonth[m]; })
         }
       ],

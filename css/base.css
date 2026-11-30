@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SIMCRA - Estilos Base y Utilidades
+   Gota-0 - Estilos Base, Tipografía XP y Utilidades
    ========================================================================== */
 
 *,
@@ -9,19 +9,40 @@
 }
 
 html {
-  font-size: 16px;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-size: 15px;
+  -webkit-font-smoothing: auto;
 }
 
 body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  background-color: var(--bg-body);
+  background-color: var(--xp-beige);
   color: var(--text-primary);
-  line-height: 1.5;
+  line-height: 1.45;
   min-height: 100vh;
+}
+
+/* Scrollbar clásico estilo Windows XP Luna */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+::-webkit-scrollbar-track {
+  background: linear-gradient(90deg, #f3f1e6 0%, #faf9f5 100%);
+  border-left: 1px solid #d4d0c8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #d7e5fb 0%, #b5cff9 50%, #9abbf5 100%);
+  border: 1px solid #7f9db9;
+  border-radius: 3px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #e2edfd 0%, #c4dbfb 50%, #a5c4f7 100%);
 }
 
 img {
@@ -30,11 +51,12 @@ img {
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--xp-pane-link);
   text-decoration: none;
 }
 
 a:hover {
+  color: var(--xp-pane-link-hover);
   text-decoration: underline;
 }
 
@@ -42,31 +64,35 @@ h1, h2, h3, h4, h5, p {
   margin-top: 0;
 }
 
+h1, h2, h3 {
+  font-family: var(--font-display);
+}
+
 h1 {
-  font-size: 1.55rem;
+  font-size: 1.42rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  color: var(--color-navy-900);
 }
 
 h2 {
-  font-size: 1.2rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--color-navy-900);
 }
 
 h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--color-navy-900);
 }
 
 button,
 input,
 select,
 textarea {
-  font-family: inherit;
-  font-size: 0.9375rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
 }
 
 button:focus-visible,
@@ -74,8 +100,18 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 1px dotted #003399;
   outline-offset: 2px;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: #fff8d6;
+  border: 1px solid #e4c97a;
+  padding: 0.06rem 0.32rem;
+  border-radius: 2px;
+  color: #5c3c00;
 }
 
 /* Utilidades de alineación, texto y visibilidad */
@@ -91,32 +127,32 @@ a:focus-visible {
 .tabular-nums { font-variant-numeric: tabular-nums; }
 .fw-600 { font-weight: 600; }
 .fw-700 { font-weight: 700; }
-.small { font-size: 0.84rem; }
-.xs { font-size: 0.76rem; }
+.small { font-size: 0.83rem; }
+.xs { font-size: 0.74rem; }
 
 .mt-0 { margin-top: 0; }
-.mt-1 { margin-top: 0.5rem; }
-.mt-2 { margin-top: 1rem; }
-.mt-3 { margin-top: 1.5rem; }
+.mt-1 { margin-top: 0.45rem; }
+.mt-2 { margin-top: 0.9rem; }
+.mt-3 { margin-top: 1.35rem; }
 .mb-0 { margin-bottom: 0; }
-.mb-1 { margin-bottom: 0.5rem; }
-.mb-2 { margin-bottom: 1rem; }
-.mb-3 { margin-bottom: 1.5rem; }
+.mb-1 { margin-bottom: 0.45rem; }
+.mb-2 { margin-bottom: 0.9rem; }
+.mb-3 { margin-bottom: 1.25rem; }
 
 .flex { display: flex; }
 .flex-wrap { flex-wrap: wrap; }
 .items-center { align-items: center; }
 .justify-between { justify-content: space-between; }
-.gap-1 { gap: 0.5rem; }
-.gap-2 { gap: 1rem; }
-.gap-3 { gap: 1.5rem; }
+.gap-1 { gap: 0.45rem; }
+.gap-2 { gap: 0.85rem; }
+.gap-3 { gap: 1.25rem; }
 
 .hidden { display: none !important; }
 
-/* Grillas responsivas */
+/* Grillas responsivas concisas */
 .grid {
   display: grid;
-  gap: 1.15rem;
+  gap: 0.95rem;
 }
 
 .grid-2 {
@@ -132,7 +168,7 @@ a:focus-visible {
 }
 
 .grid-kpi {
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
 }
 
 .grid-split {
@@ -140,7 +176,7 @@ a:focus-visible {
 }
 
 .grid-split-form {
-  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  grid-template-columns: minmax(310px, 400px) minmax(0, 1fr);
   align-items: start;
 }
 

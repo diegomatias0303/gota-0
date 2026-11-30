@@ -3,70 +3,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iniciar Sesión · Gota-0 CBTis 166</title>
+  <title>Bienvenido · Gota-0 CBTis 166</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo-simcra.svg">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/login.css">
 </head>
 <body class="login-body">
-  <main class="login-wrapper">
-    <section class="login-hero">
-      <div>
-        <div class="login-hero-brand mb-2">
+  <header class="xp-welcome-top">
+    <span class="xp-welcome-top-brand">💧 Gota-0 · Sistema Escolar de Monitoreo de Agua</span>
+    <span class="xp-welcome-top-pill">CBTis No. 166</span>
+  </header>
+
+  <div class="xp-welcome-stage">
+    <main class="login-wrapper">
+      <section class="login-hero">
+        <div class="login-hero-brand">
           <img src="../assets/logo-simcra.svg" alt="Logotipo Gota-0">
           <div>
-            <div style="font-size:1.35rem;font-weight:800;letter-spacing:.04em;">Gota-0</div>
-            <div style="font-size:.82rem;color:#7dd3fc;">Monitoreo y Control de Agua Escolar</div>
+            <div class="login-brand-name">
+              <span>Gota-0</span>
+              <span class="login-brand-xp">CBTis 166</span>
+            </div>
+            <div class="login-brand-sub">Monitoreo y Control de Agua Escolar</div>
           </div>
         </div>
-        <h1>Gestión inteligente del agua para nuestra comunidad escolar</h1>
+
+        <h1>Bienvenido. Selecciona tu cuenta o inicia sesión para comenzar.</h1>
         <p>
-          Plataforma institucional para registrar niveles de cisternas, consumo diario,
-          abastecimiento por pipas, reportes ciudadanos de fugas e indicadores de ahorro.
+          Plataforma institucional para monitorear cisternas y tinacos, registrar consumo diario,
+          controlar pipas, reportar fugas e impulsar el ahorro de agua.
         </p>
+
         <ul class="login-feature-list">
           <li><span class="login-feature-dot"></span><span>Alertas automáticas por bajo nivel y consumo anormal</span></li>
           <li><span class="login-feature-dot"></span><span>Reporte de fugas con fotografía desde celular o PC</span></li>
           <li><span class="login-feature-dot"></span><span>Indicadores por alumno (1,200 alumnos) y comparativa Antes/Después</span></li>
-          <li><span class="login-feature-dot"></span><span>Arquitectura modular preparada para base de datos PostgreSQL</span></li>
+          <li><span class="login-feature-dot"></span><span>Arquitectura modular lista para base de datos PostgreSQL</span></li>
         </ul>
-      </div>
-      <div class="login-school-tag">
-        <strong>Centro de Bachillerato Tecnológico Industrial y de Servicios No. 166</strong><br>
-        Módulo: Construye Aplicaciones WEB · 5° A y B
-      </div>
-    </section>
+      </section>
 
-    <section class="login-panel">
-      <h2>Iniciar sesión</h2>
-      <p class="login-panel-sub">Ingresa tus credenciales institucionales según tu rol en el plantel.</p>
+      <section class="login-panel">
+        <div class="xp-login-window">
+          <div class="xp-login-window-bar">
+            <span>🔑 Iniciar sesión en Gota-0</span>
+            <span class="xs" style="opacity:.9;">7 roles</span>
+          </div>
+          <div class="xp-login-window-body">
+            <p class="login-panel-sub">Ingresa tus credenciales institucionales según tu perfil en el plantel.</p>
 
-      <div id="loginError" class="alert-item danger hidden mb-2" role="alert">
-        <div>
-          <div class="alert-item-title">No se pudo iniciar sesión</div>
-          <div class="alert-item-desc" id="loginErrorText"></div>
+            <div id="loginError" class="alert-item danger hidden mb-2" role="alert">
+              <div>
+                <div class="alert-item-title">No se pudo iniciar sesión</div>
+                <div class="alert-item-desc" id="loginErrorText"></div>
+              </div>
+            </div>
+
+            <form id="loginForm" novalidate>
+              <div class="form-grid mb-2">
+                <div class="form-group">
+                  <label class="form-label" for="correo">Correo institucional <span class="req">*</span></label>
+                  <input type="email" id="correo" name="correo" class="form-control" placeholder="usuario@cbtis166.edu.mx" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="contrasena">Contraseña <span class="req">*</span></label>
+                  <input type="password" id="contrasena" name="contrasena" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-eco btn-block">Entrar al sistema →</button>
+            </form>
+          </div>
         </div>
-      </div>
 
-      <form id="loginForm" novalidate>
-        <div class="form-group">
-          <label class="form-label" for="correo">Correo institucional <span class="req">*</span></label>
-          <input type="email" id="correo" name="correo" class="form-control" placeholder="usuario@cbtis166.edu.mx" required autocomplete="username">
+        <div class="demo-accounts">
+          <div class="demo-accounts-title">
+            <span>👥 Acceso rápido con 1 clic</span>
+            <span>Contraseña: <code>simcra123</code></span>
+          </div>
+          <div class="demo-grid" id="demoAccountsGrid"></div>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="contrasena">Contraseña <span class="req">*</span></label>
-          <input type="password" id="contrasena" name="contrasena" class="form-control" placeholder="••••••••" required autocomplete="current-password">
-        </div>
-        <button type="submit" class="btn btn-primary btn-block mt-1">Entrar al sistema</button>
-      </form>
+      </section>
+    </main>
+  </div>
 
-      <div class="demo-accounts">
-        <div class="demo-accounts-title">Acceso rápido con 1 clic (Contraseña: <code>simcra123</code>)</div>
-        <div class="demo-grid" id="demoAccountsGrid"></div>
-      </div>
-    </section>
-  </main>
+  <footer class="xp-welcome-bottom">
+    <div>
+      <strong>Centro de Bachillerato Tecnológico Industrial y de Servicios No. 166</strong>
+    </div>
+    <div>Módulo: Construye Aplicaciones WEB · 5° A y B</div>
+  </footer>
 
   <script src="../js/runtime-env.js"></script>
   <script src="../js/config.js"></script>

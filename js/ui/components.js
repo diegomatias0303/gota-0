@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SIMCRA - Utilidades UI, Formateadores, Modales, Toasts y Exportación CSV
+   Gota-0 - Utilidades UI, Modales XP, Globos de Notificación y Exportación CSV
    ========================================================================== */
 
 (function (global) {
@@ -33,7 +33,7 @@
         '<div class="modal-box" role="dialog" aria-modal="true">' +
         '  <div class="modal-header">' +
         '    <h3 id="simcraModalTitle" class="mb-0"></h3>' +
-        '    <button type="button" class="btn btn-ghost btn-sm" id="simcraModalClose" aria-label="Cerrar">✕</button>' +
+        '    <button type="button" class="xp-win-btn xp-win-close" id="simcraModalClose" aria-label="Cerrar">✕</button>' +
         '  </div>' +
         '  <div class="modal-body" id="simcraModalBody"></div>' +
         '  <div class="modal-footer" id="simcraModalFooter"></div>' +
@@ -130,13 +130,26 @@
 
     toast: function (message, type) {
       const container = ensureToastContainer();
+      const t = type || 'info';
+      const icons = { success: '✅', warning: '⚠️', error: '❌', info: 'ℹ️' };
+      const titles = {
+        success: 'Gota-0 · Operación completada',
+        warning: 'Gota-0 · Advertencia del sistema',
+        error: 'Gota-0 · Error',
+        info: 'Gota-0 · Información'
+      };
       const item = document.createElement('div');
-      item.className = 'toast ' + (type || 'info');
-      item.innerHTML = '<span>' + this.esc(message) + '</span>';
+      item.className = 'toast ' + t;
+      item.innerHTML =
+        '<span class="toast-icon">' + (icons[t] || 'ℹ️') + '</span>' +
+        '<div class="toast-body">' +
+        '  <div class="toast-title">' + (titles[t] || titles.info) + '</div>' +
+        '  <div>' + this.esc(message) + '</div>' +
+        '</div>';
       container.appendChild(item);
       setTimeout(function () {
         if (item.parentNode) item.parentNode.removeChild(item);
-      }, 3800);
+      }, 4200);
     },
 
     openModal: function (opts) {
@@ -144,7 +157,7 @@
       document.getElementById('simcraModalTitle').textContent = opts.title || 'Detalle';
       document.getElementById('simcraModalBody').innerHTML = opts.bodyHtml || '';
       const footer = document.getElementById('simcraModalFooter');
-      footer.innerHTML = opts.footerHtml || '<button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>';
+      footer.innerHTML = opts.footerHtml || '<button type="button" class="btn btn-outline" id="simcraModalOk">Aceptar</button>';
 
       const okBtn = document.getElementById('simcraModalOk');
       if (okBtn) {

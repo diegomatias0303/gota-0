@@ -105,7 +105,7 @@
           '    <div class="cistern-pct" style="font-size:.82rem;">' + pct + '%</div>' +
           '  </div>' +
           '  <div class="cistern-info">' +
-          '    <div class="flex items-center justify-between gap-1">' +
+          '    <div class="flex items-center justify-between gap-1 flex-wrap">' +
           '      <strong class="small">' + SIMCRA.ui.esc(t.nombre) + '</strong>' +
           '      <span class="badge ' + badgeClass + '">' + SIMCRA.ui.esc(t.statusLabel) + '</span>' +
           '    </div>' +

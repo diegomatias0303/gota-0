@@ -33,12 +33,12 @@
       datasets: [
         {
           label: SIMCRA.ui.fmtPeriod(pA),
-          color: '#64748b',
+          color: '#7f9db9',
           values: [mA.consumoPromedioDiario, Math.round(mA.totalLitros / 10), Math.round(mA.litrosPorAlumnoDia * 1000)]
         },
         {
           label: SIMCRA.ui.fmtPeriod(pB),
-          color: '#0284c7',
+          color: '#1f75e8',
           values: [mB.consumoPromedioDiario, Math.round(mB.totalLitros / 10), Math.round(mB.litrosPorAlumnoDia * 1000)]
         }
       ],

@@ -74,7 +74,7 @@
         '      <span class="badge ' + st.badge + '">' + SIMCRA.ui.esc(st.label) + '</span>' +
         '    </div>' +
         '    <div class="hc-tank-loc">' + SIMCRA.ui.esc(c.ubicacion) + '</div>' +
-        '    <div class="hc-tank-liters">' + SIMCRA.ui.fmtLiters(litros) + ' <span style="font-size:.78rem;color:#93c5fd;font-weight:500;">/ ' + SIMCRA.ui.fmtLiters(c.capacidad) + '</span></div>' +
+        '    <div class="hc-tank-liters">' + SIMCRA.ui.fmtLiters(litros) + ' <span class="hc-tank-cap">/ ' + SIMCRA.ui.fmtLiters(c.capacidad) + '</span></div>' +
         '    <div class="hc-pump-row">' +
         '      <span>⚙️ ' + pumpText + '</span>' +
         '      <span>· Lectura: ' + SIMCRA.ui.fmtDateTime(c.ultimaFecha) + '</span>' +
@@ -237,7 +237,7 @@
       values: consumosPeriodo.map(function (c) { return Number(c.litros) || 0; }),
       threshold: umbral,
       thresholdLabel: 'Alerta RF-13',
-      color: '#0284c7',
+      color: '#1f75e8',
       unit: 'L'
     });
 
@@ -248,18 +248,18 @@
 
     SIMCRA.charts.drawDonutChart(document.getElementById('chartDonutAgua'), {
       segments: [
-        { label: 'Uso escolar efectivo', value: usoEfectivo, color: '#0284c7' },
-        { label: 'Desperdicio por fugas', value: m.litrosDesperdiciados, color: '#dc2626' },
-        { label: 'Ahorro vs Línea Base', value: ahorroMensual, color: '#059669' }
+        { label: 'Uso escolar efectivo', value: usoEfectivo, color: '#1f75e8' },
+        { label: 'Desperdicio por fugas', value: m.litrosDesperdiciados, color: '#d9361e' },
+        { label: 'Ahorro vs Línea Base', value: ahorroMensual, color: '#3a9d23' }
       ],
       centerValue: wastePct + '%',
       centerLabel: 'Desperdicio est.'
     });
 
     document.getElementById('donutLegend').innerHTML =
-      '<span class="legend-item"><span class="legend-swatch" style="background:#0284c7;"></span>Uso efectivo (' + SIMCRA.ui.fmtLiters(usoEfectivo) + ')</span>' +
-      '<span class="legend-item"><span class="legend-swatch" style="background:#dc2626;"></span>Desperdicio fugas (' + SIMCRA.ui.fmtLiters(m.litrosDesperdiciados) + ')</span>' +
-      '<span class="legend-item"><span class="legend-swatch" style="background:#059669;"></span>Ahorro periodo (' + SIMCRA.ui.fmtLiters(ahorroMensual) + ')</span>';
+      '<span class="legend-item"><span class="legend-swatch" style="background:#1f75e8;"></span>Uso efectivo (' + SIMCRA.ui.fmtLiters(usoEfectivo) + ')</span>' +
+      '<span class="legend-item"><span class="legend-swatch" style="background:#d9361e;"></span>Desperdicio fugas (' + SIMCRA.ui.fmtLiters(m.litrosDesperdiciados) + ')</span>' +
+      '<span class="legend-item"><span class="legend-swatch" style="background:#3a9d23;"></span>Ahorro periodo (' + SIMCRA.ui.fmtLiters(ahorroMensual) + ')</span>';
 
     // 6. Gráfica 3: Comparativa Antes vs Después
     SIMCRA.charts.drawBarChart(document.getElementById('chartComparativa'), {
@@ -267,12 +267,12 @@
       datasets: [
         {
           label: 'Antes',
-          color: '#94a3b8',
+          color: '#7f9db9',
           values: [impact.antes.consumoPromedioDiario, impact.antes.gastoPipas, impact.antes.litrosDesperdiciados]
         },
         {
           label: 'Después',
-          color: '#059669',
+          color: '#3a9d23',
           values: [impact.despues.consumoPromedioDiario, impact.despues.gastoPipas, impact.despues.litrosDesperdiciados]
         }
       ],

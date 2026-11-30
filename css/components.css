@@ -1,79 +1,100 @@
 /* ==========================================================================
-   SIMCRA - Componentes UI (Tarjetas, KPIs, Cisternas, Formularios, Tablas)
+   Gota-0 - Componentes UI Estilo Windows XP Luna
+   Ventanas/Paneles, KPIs, Cisternas, Botones Táctiles, Tablas Explorer,
+   Barras Segmentadas XP, Diálogos y Globos de Notificación
    ========================================================================== */
 
-/* Tarjetas */
+/* Tarjetas estilo Panel / Subventana Windows XP */
 .card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--xp-sky-border);
+  border-radius: 6px 6px 3px 3px;
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
 .card-header {
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--border-color);
+  padding: 0.62rem 1rem;
+  border-bottom: 1px solid #96b5df;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  background: var(--bg-subtle);
+  gap: 0.65rem;
+  background: linear-gradient(180deg, #f6faff 0%, #e1edfe 48%, #cde0fa 52%, #dfecfe 100%);
+  box-shadow: inset 0 1px 0 #ffffff;
 }
 
 .card-title {
-  font-size: 1rem;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
   font-weight: 700;
   margin: 0;
-  color: var(--text-primary);
+  color: #003399;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 .card-body {
-  padding: 1.25rem;
+  padding: 1rem;
+  background: #ffffff;
 }
 
 .card-body.compact {
-  padding: 0.9rem 1.25rem;
+  padding: 0.75rem 0.95rem;
 }
 
-/* Tarjetas KPI */
+/* ==========================================================================
+   Tarjetas KPI (Mini-ventanas coloridas estilo XP)
+   ========================================================================== */
 .kpi-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 1.15rem 1.2rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+  border: 1px solid var(--xp-sky-border);
+  border-radius: 5px 5px 3px 3px;
+  padding: 1.05rem 1rem 0.9rem;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.3rem;
   position: relative;
   overflow: hidden;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
 .kpi-card:hover {
   transform: translateY(-2px);
+  border-color: #316ac5;
   box-shadow: var(--shadow-md);
 }
 
+/* Franja superior brillante estilo barra de título mini */
 .kpi-card::before {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 3.5px;
-  background: var(--color-primary);
+  height: 6px;
+  background: linear-gradient(180deg, #56abff 0%, #1f75e8 55%, #0d58c4 100%);
 }
 
-.kpi-card.eco::before { background: var(--color-eco); }
-.kpi-card.warning::before { background: var(--color-warning); }
-.kpi-card.danger::before { background: var(--color-danger); }
-.kpi-card.navy::before { background: var(--color-navy-700); }
+.kpi-card.eco::before {
+  background: linear-gradient(180deg, #7cd456 0%, #3a9d23 55%, #2a7b16 100%);
+}
+
+.kpi-card.warning::before {
+  background: linear-gradient(180deg, #ffd25a 0%, #e69500 55%, #c47700 100%);
+}
+
+.kpi-card.danger::before {
+  background: linear-gradient(180deg, #f8856d 0%, #d9361e 55%, #b2210c 100%);
+}
+
+.kpi-card.navy::before {
+  background: linear-gradient(180deg, #5d8ef5 0%, #245edc 55%, #123fa8 100%);
+}
 
 .kpi-top {
   display: flex;
@@ -83,79 +104,109 @@
 }
 
 .kpi-label {
-  font-size: 0.79rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 700;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .kpi-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-light);
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #eef6ff 0%, #cfe4ff 100%);
+  border: 1px solid #8eb8ee;
   color: var(--color-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
+  font-size: 0.98rem;
   flex-shrink: 0;
+  box-shadow: inset 0 1px 0 #ffffff;
 }
 
-.kpi-card.eco .kpi-icon { background: var(--color-eco-light); color: var(--color-eco); }
-.kpi-card.warning .kpi-icon { background: var(--color-warning-light); color: var(--color-warning); }
-.kpi-card.danger .kpi-icon { background: var(--color-danger-light); color: var(--color-danger); }
+.kpi-card.eco .kpi-icon {
+  background: linear-gradient(180deg, #f0fce9 0%, #ccefc0 100%);
+  border-color: #7cc966;
+  color: var(--color-eco);
+}
+
+.kpi-card.warning .kpi-icon {
+  background: linear-gradient(180deg, #fffbeb 0%, #ffe69c 100%);
+  border-color: #e4b445;
+  color: var(--color-warning);
+}
+
+.kpi-card.danger .kpi-icon {
+  background: linear-gradient(180deg, #fff2f0 0%, #ffd2cb 100%);
+  border-color: #e68a7d;
+  color: var(--color-danger);
+}
 
 .kpi-value {
-  font-size: 1.65rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--color-navy-950);
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
 
 .kpi-foot {
-  font-size: 0.79rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
-/* Visualizador visual de Cisterna */
+/* ==========================================================================
+   Visualizador de Cisterna (Efecto cristal acuático XP)
+   ========================================================================== */
 .cistern-card {
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  padding: 1.1rem;
+  border: 1px solid var(--xp-sky-border);
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+  padding: 0.95rem;
   display: flex;
-  gap: 1.1rem;
+  gap: 1rem;
   align-items: center;
   box-shadow: var(--shadow-xs);
 }
 
 .cistern-tank {
-  width: 74px;
-  height: 108px;
-  border-radius: 12px 12px 16px 16px;
-  border: 2.5px solid var(--border-strong);
-  background: #eff6fc;
+  width: 72px;
+  height: 104px;
+  border-radius: 8px 8px 12px 12px;
+  border: 2px solid #5f86b8;
+  background: linear-gradient(90deg, #e7f3ff 0%, #ffffff 35%, #dceeff 100%);
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
+  box-shadow: inset 2px 2px 5px rgba(0, 48, 128, 0.14);
 }
 
 .cistern-tank::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  inset: 0;
+  background-image: linear-gradient(to bottom, rgba(0, 60, 140, 0.14) 1px, transparent 1px);
   background-size: 100% 25%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cistern-tank::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 6px;
+  width: 9px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.15));
   z-index: 2;
   pointer-events: none;
 }
@@ -165,17 +216,18 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  background: linear-gradient(180deg, #5cc8ff 0%, #1c88ee 48%, #0b5ec9 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.72);
   transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 1;
 }
 
 .cistern-fill.low {
-  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  background: linear-gradient(180deg, #ffd65c 0%, #f09e00 50%, #cc7800 100%);
 }
 
 .cistern-fill.critical {
-  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  background: linear-gradient(180deg, #ff8570 0%, #e03c22 50%, #b5200b 100%);
 }
 
 .cistern-pct {
@@ -185,10 +237,11 @@
   align-items: center;
   justify-content: center;
   z-index: 3;
-  font-weight: 800;
-  font-size: 0.95rem;
-  color: var(--color-navy-950);
-  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.85);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: #002366;
+  text-shadow: 0 0 5px #ffffff, 0 0 8px #ffffff, 0 1px 0 #ffffff;
 }
 
 .cistern-info {
@@ -197,31 +250,38 @@
 }
 
 .cistern-info h3 {
-  margin: 0 0 0.2rem;
-  font-size: 0.98rem;
+  margin: 0 0 0.18rem;
+  font-size: 0.95rem;
+}
+
+.cistern-info strong {
+  white-space: nowrap;
 }
 
 .cistern-meta {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.4rem;
 }
 
-/* Botones */
+/* ==========================================================================
+   Botones Táctiles Clásicos Windows XP Luna
+   ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.56rem 1rem;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  font-size: 0.88rem;
-  font-weight: 600;
+  gap: 0.4rem;
+  padding: 0.44rem 0.9rem;
+  border-radius: 3px;
+  border: 1px solid #003c74;
+  font-size: 0.84rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
   text-decoration: none;
   white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 1px rgba(0, 28, 86, 0.12);
+  transition: filter var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
 .btn:hover {
@@ -229,96 +289,143 @@
 }
 
 .btn:active {
-  transform: scale(0.985);
+  transform: translateY(1px);
+  box-shadow: inset 1px 1px 2px rgba(0, 20, 68, 0.25);
 }
 
+/* Botón Azul Luna */
 .btn-primary {
-  background: var(--color-primary);
+  background: linear-gradient(180deg, #58acff 0%, #247be9 48%, #1060d0 52%, #1e73e6 100%);
+  border-color: #003899;
   color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 24, 86, 0.6);
 }
 
 .btn-primary:hover {
-  background: var(--color-primary-hover);
+  filter: brightness(1.07);
+  box-shadow: inset 0 0 0 1.5px #ffd25a, 0 1px 3px rgba(0, 38, 120, 0.25);
 }
 
+/* Botón Verde Inicio XP */
 .btn-eco {
-  background: var(--color-eco);
+  background: linear-gradient(180deg, #7fd85b 0%, #46a82b 48%, #348f1c 52%, #47a92c 100%);
+  border-color: #1f5c10;
   color: #ffffff;
+  text-shadow: 0 1px 1px rgba(15, 62, 5, 0.65);
 }
 
 .btn-eco:hover {
-  background: var(--color-eco-hover);
+  filter: brightness(1.07);
+  box-shadow: inset 0 0 0 1.5px #fff08a, 0 1px 3px rgba(20, 82, 10, 0.25);
 }
 
+/* Botón Rojo XP */
 .btn-danger {
-  background: var(--color-danger);
+  background: linear-gradient(180deg, #f88972 0%, #e04428 48%, #c72910 52%, #dc3e23 100%);
+  border-color: #8c1908;
   color: #ffffff;
+  text-shadow: 0 1px 1px rgba(96, 12, 0, 0.65);
 }
 
 .btn-danger:hover {
-  background: var(--color-danger-hover);
+  filter: brightness(1.08);
+  box-shadow: inset 0 0 0 1.5px #ffd28a, 0 1px 3px rgba(128, 22, 8, 0.25);
 }
 
+/* Botón Clásico Diálogo Windows XP (Crema/Plateado con halo dorado al hover) */
 .btn-outline {
-  background: var(--bg-surface);
+  background: linear-gradient(180deg, #ffffff 0%, #f5f3eb 48%, #e6e3d6 52%, #dcd8c8 100%);
   color: var(--text-primary);
-  border-color: var(--border-strong);
+  border-color: #003c74;
 }
 
 .btn-outline:hover {
-  background: var(--bg-subtle);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  background: linear-gradient(180deg, #ffffff 0%, #fffcf2 48%, #f3ebd2 52%, #ebe1c2 100%);
+  color: #003399;
+  box-shadow: inset 0 0 0 2px var(--xp-gold-hover);
 }
 
 .btn-ghost {
   background: transparent;
-  color: var(--text-secondary);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--xp-pane-link);
 }
 
 .btn-ghost:hover {
-  background: var(--bg-muted);
-  color: var(--text-primary);
+  background: #e5effd;
+  border-color: #98b9ea;
+  color: #003399;
 }
 
 .btn-sm {
-  padding: 0.35rem 0.68rem;
-  font-size: 0.8rem;
-  border-radius: var(--radius-sm);
+  padding: 0.26rem 0.6rem;
+  font-size: 0.78rem;
 }
 
 .btn-block {
   width: 100%;
 }
 
-/* Badges / Etiquetas */
+/* ==========================================================================
+   Badges / Etiquetas XP con borde definido
+   ========================================================================== */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-full);
-  font-size: 0.74rem;
+  gap: 0.28rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: 3px;
+  font-size: 0.72rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   white-space: nowrap;
+  border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
-.badge-primary { background: var(--color-primary-light); color: #075985; }
-.badge-eco { background: var(--color-eco-light); color: #065f46; }
-.badge-warning { background: var(--color-warning-light); color: #92400e; }
-.badge-danger { background: var(--color-danger-light); color: #991b1b; }
-.badge-neutral { background: var(--bg-muted); color: var(--text-secondary); }
+.badge-primary {
+  background: linear-gradient(180deg, #eef6ff 0%, #d2e6ff 100%);
+  border-color: #7daee8;
+  color: #003b99;
+}
 
-/* Alertas Banner */
+.badge-eco {
+  background: linear-gradient(180deg, #f0fce9 0%, #d1f3c4 100%);
+  border-color: #6bc054;
+  color: #1d5d0f;
+}
+
+.badge-warning {
+  background: linear-gradient(180deg, #fffbe8 0%, #ffe69e 100%);
+  border-color: #dfa628;
+  color: #7c4900;
+}
+
+.badge-danger {
+  background: linear-gradient(180deg, #fff1ef 0%, #ffd2ca 100%);
+  border-color: #df6c5c;
+  color: #8f1808;
+}
+
+.badge-neutral {
+  background: linear-gradient(180deg, #fbfaf5 0%, #e7e4d5 100%);
+  border-color: #b5b09f;
+  color: #46433a;
+}
+
+/* ==========================================================================
+   Alertas Banner
+   ========================================================================== */
 .alert-item {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.85rem 1rem;
-  border-radius: var(--radius-md);
+  gap: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 4px;
   border: 1px solid transparent;
-  margin-bottom: 0.65rem;
+  border-left-width: 4px;
+  margin-bottom: 0.6rem;
 }
 
 .alert-item:last-child {
@@ -326,52 +433,58 @@
 }
 
 .alert-item.danger {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #7f1d1d;
+  background: #fff3f1;
+  border-color: #e69488;
+  border-left-color: #d9361e;
+  color: #7d1709;
 }
 
 .alert-item.warning {
-  background: #fffbeb;
-  border-color: #fde68a;
-  color: #78350f;
+  background: #ffffe4;
+  border-color: #e2be58;
+  border-left-color: #d98200;
+  color: #6b4100;
 }
 
 .alert-item.info {
-  background: #f0f9ff;
-  border-color: #bae6fd;
-  color: #0c4a6e;
+  background: #eef6ff;
+  border-color: #8db7ea;
+  border-left-color: #1f75e8;
+  color: #0b3a80;
 }
 
 .alert-item.eco {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #064e3b;
+  background: #effce9;
+  border-color: #7ec96a;
+  border-left-color: #3a9d23;
+  color: #1b570d;
 }
 
 .alert-item-title {
   font-weight: 700;
-  font-size: 0.88rem;
-  margin-bottom: 0.12rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.1rem;
 }
 
 .alert-item-desc {
-  font-size: 0.82rem;
-  opacity: 0.92;
+  font-size: 0.8rem;
+  opacity: 0.94;
 }
 
-/* Formularios */
+/* ==========================================================================
+   Formularios Clásicos Windows XP
+   ========================================================================== */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 0.8rem;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  margin-bottom: 0.85rem;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
 }
 
 .form-grid .form-group {
@@ -383,8 +496,8 @@
 }
 
 .form-label {
-  font-size: 0.83rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -394,41 +507,50 @@
 
 .form-control {
   width: 100%;
-  padding: 0.58rem 0.78rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  padding: 0.44rem 0.62rem;
+  border: 1px solid var(--xp-sky-border);
+  border-radius: 2px;
+  background: #ffffff;
   color: var(--text-primary);
+  box-shadow: inset 1px 1px 2px rgba(0, 32, 96, 0.08);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .form-control:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+  border-color: #316ac5;
+  box-shadow: 0 0 0 2px rgba(49, 106, 197, 0.22), inset 1px 1px 2px rgba(0, 32, 96, 0.06);
 }
 
 .form-control[readonly] {
-  background: var(--bg-subtle);
+  background: var(--xp-beige-light);
   color: var(--text-secondary);
   font-weight: 600;
 }
 
 textarea.form-control {
   resize: vertical;
-  min-height: 78px;
+  min-height: 74px;
+}
+
+input[type="range"] {
+  accent-color: #3a9d23;
+}
+
+input[type="checkbox"] {
+  accent-color: #1f75e8;
 }
 
 .form-help {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
 }
 
 .calc-highlight {
-  padding: 0.75rem 0.95rem;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-soft);
-  border: 1px dashed var(--color-primary);
+  padding: 0.68rem 0.85rem;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffe6 0%, #fff6cc 100%);
+  border: 1px solid #d9b44a;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -436,9 +558,10 @@ textarea.form-control {
 }
 
 .calc-highlight-value {
+  font-family: var(--font-display);
   font-size: 1.2rem;
-  font-weight: 800;
-  color: var(--color-primary-hover);
+  font-weight: 700;
+  color: #003b99;
   font-variant-numeric: tabular-nums;
 }
 
@@ -447,49 +570,72 @@ textarea.form-control {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
-  margin-bottom: 1rem;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
 }
 
 .filter-bar .form-control {
   width: auto;
-  min-width: 155px;
-  padding: 0.45rem 0.7rem;
-  font-size: 0.85rem;
+  min-width: 150px;
+  padding: 0.34rem 0.58rem;
+  font-size: 0.82rem;
 }
 
-/* Tablas responsivas */
+/* ==========================================================================
+   Tablas Estilo Vista Detalles de Windows XP Explorer
+   ========================================================================== */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
+  border: 1px solid var(--xp-sky-border);
+  border-radius: 3px;
+  background: #ffffff;
 }
 
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.87rem;
+  font-size: 0.83rem;
 }
 
 .data-table th,
 .data-table td {
-  padding: 0.72rem 0.85rem;
+  padding: 0.56rem 0.72rem;
   text-align: left;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #e3e9f2;
   vertical-align: middle;
+}
+
+.data-table td.font-mono {
+  white-space: nowrap;
 }
 
 .data-table thead th {
   font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
-  background: var(--bg-subtle);
+  color: #2b3445;
+  background: linear-gradient(180deg, #ffffff 0%, #f1efe2 76%, #dbd7c5 100%);
+  border-bottom: 2px solid #c9c3af;
+  border-right: 1px solid #d4d0c2;
   white-space: nowrap;
+  transition: border-bottom-color var(--transition-fast), background var(--transition-fast);
+}
+
+.data-table thead th:last-child {
+  border-right: none;
+}
+
+.data-table thead th:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf9f0 76%, #f0e6c8 100%);
+  border-bottom-color: var(--xp-gold-hover);
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: #f6f9fe;
 }
 
 .data-table tbody tr:hover {
-  background: #f8fbfe;
+  background: #dfeeff;
 }
 
 .data-table tbody tr:last-child td {
@@ -498,73 +644,122 @@ textarea.form-control {
 
 .empty-state {
   text-align: center;
-  padding: 2.2rem 1rem;
+  padding: 1.8rem 1rem;
   color: var(--text-muted);
 }
 
-/* Barras de progreso */
+/* ==========================================================================
+   Barras de Progreso Segmentadas Clásicas de Windows XP
+   ========================================================================== */
 .progress-track {
   width: 100%;
-  height: 10px;
-  background: var(--bg-muted);
-  border-radius: var(--radius-full);
+  height: 15px;
+  padding: 2px;
+  background: #ffffff;
+  border: 1px solid #686868;
+  border-radius: 3px;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.16);
   overflow: hidden;
 }
 
 .progress-bar {
   height: 100%;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
+  border-radius: 1px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(0, 0, 0, 0.08) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #1f75e8 0px,
+      #1f75e8 8px,
+      #ffffff 8px,
+      #ffffff 10px
+    );
   transition: width 0.5s ease;
 }
 
-.progress-bar.eco { background: var(--color-eco); }
-.progress-bar.warning { background: var(--color-warning); }
-.progress-bar.danger { background: var(--color-danger); }
+.progress-bar.eco {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(0, 0, 0, 0.08) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #34c724 0px,
+      #34c724 8px,
+      #ffffff 8px,
+      #ffffff 10px
+    );
+}
+
+.progress-bar.warning {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(0, 0, 0, 0.08) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #e69500 0px,
+      #e69500 8px,
+      #ffffff 8px,
+      #ffffff 10px
+    );
+}
+
+.progress-bar.danger {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(0, 0, 0, 0.08) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #d9361e 0px,
+      #d9361e 8px,
+      #ffffff 8px,
+      #ffffff 10px
+    );
+}
 
 /* Subida de foto en reporte de fugas (RF-10) */
 .photo-dropzone {
-  border: 2px dashed var(--border-strong);
-  border-radius: var(--radius-md);
-  padding: 0.9rem;
+  border: 2px dashed var(--xp-sky-border);
+  border-radius: 4px;
+  padding: 0.85rem;
   text-align: center;
-  background: var(--bg-subtle);
+  background: #f5f9ff;
   cursor: pointer;
   transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .photo-dropzone:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
+  border-color: #1f75e8;
+  background: #e9f3ff;
 }
 
 .photo-preview-img {
-  max-height: 170px;
-  margin: 0.6rem auto 0;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
+  max-height: 165px;
+  margin: 0.55rem auto 0;
+  border-radius: 3px;
+  border: 2px solid #ffffff;
+  outline: 1px solid var(--xp-sky-border);
   object-fit: cover;
 }
 
 .thumb-photo {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
+  width: 42px;
+  height: 42px;
+  border-radius: 3px;
   object-fit: cover;
-  border: 1px solid var(--border-color);
+  border: 2px solid #ffffff;
+  outline: 1px solid var(--xp-sky-border);
   cursor: pointer;
 }
 
-/* Modal */
+/* ==========================================================================
+   Modal Estilo Ventana de Diálogo Windows XP Luna
+   ========================================================================== */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(8, 24, 45, 0.56);
+  background: rgba(0, 26, 86, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  z-index: 60;
+  z-index: 70;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--transition-fast);
@@ -576,112 +771,166 @@ textarea.form-control {
 }
 
 .modal-box {
-  background: var(--bg-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  background: var(--xp-beige);
+  border: 3px solid #0047cc;
+  border-radius: 8px 8px 4px 4px;
+  box-shadow: 4px 8px 28px rgba(0, 18, 68, 0.48);
   width: 100%;
   max-width: 560px;
-  max-height: 90vh;
+  max-height: 88vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
 .modal-header {
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--border-color);
+  padding: 0.48rem 0.65rem 0.48rem 0.85rem;
+  background: linear-gradient(
+    180deg,
+    #4096ff 0%,
+    #1f72ee 14%,
+    #0054e3 50%,
+    #0047cc 88%,
+    #0037a8 100%
+  );
+  border-bottom: 1px solid #002387;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
 
+.modal-header h3 {
+  color: #ffffff;
+  font-size: 0.92rem;
+  text-shadow: 1px 1px 0 rgba(0, 22, 84, 0.85);
+}
+
 .modal-body {
-  padding: 1.25rem;
+  padding: 1rem;
   overflow-y: auto;
+  background: var(--xp-beige);
 }
 
 .modal-footer {
-  padding: 0.85rem 1.25rem;
-  border-top: 1px solid var(--border-color);
+  padding: 0.7rem 1rem;
+  border-top: 1px solid #aca899;
+  box-shadow: inset 0 1px 0 #ffffff;
   display: flex;
   justify-content: flex-end;
-  gap: 0.6rem;
-  background: var(--bg-subtle);
+  gap: 0.55rem;
+  background: var(--xp-beige);
 }
 
-/* Toasts */
+/* ==========================================================================
+   Toasts Estilo Globo de Notificación de la Bandeja de Windows XP
+   ========================================================================== */
 .toast-container {
   position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
-  z-index: 80;
+  right: 16px;
+  bottom: calc(var(--taskbar-height) + 12px);
+  z-index: 85;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  max-width: 380px;
+  max-width: 350px;
 }
 
 .toast {
-  background: var(--color-navy-900);
-  color: #ffffff;
-  padding: 0.85rem 1rem;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  font-size: 0.88rem;
+  position: relative;
+  background: var(--xp-balloon-bg);
+  color: #141c2b;
+  padding: 0.68rem 0.85rem;
+  border-radius: 7px;
+  border: 1px solid #595959;
+  box-shadow: 3px 4px 12px rgba(0, 20, 68, 0.28);
+  font-size: 0.8rem;
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
-  border-left: 4px solid var(--color-accent);
-  animation: toastSlide 0.22s ease;
+  gap: 0.55rem;
+  animation: toastSlide 0.2s ease;
 }
 
-.toast.success { border-left-color: #10b981; }
-.toast.warning { border-left-color: #f59e0b; }
-.toast.error { border-left-color: #ef4444; }
+.toast::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  background: var(--xp-balloon-bg);
+  border-right: 1px solid #595959;
+  border-bottom: 1px solid #595959;
+  transform: rotate(45deg);
+}
+
+.toast.success { border-color: #2d7a1a; }
+.toast.warning { border-color: #b87300; }
+.toast.error { border-color: #b5200b; }
+
+.toast-icon {
+  font-size: 1rem;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.toast-title {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #003399;
+  margin-bottom: 0.12rem;
+}
+
+.toast.error .toast-title { color: #b5200b; }
+.toast.warning .toast-title { color: #8c5200; }
+.toast.success .toast-title { color: #1f6b10; }
 
 @keyframes toastSlide {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Tarjetas de recomendaciones (HU-16) */
+/* ==========================================================================
+   Tarjetas de Recomendaciones (HU-16) y Confirmación de Folio (CP-03)
+   ========================================================================== */
 .tip-card {
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 1rem;
-  background: var(--bg-subtle);
+  border: 1px solid var(--xp-sky-border);
+  border-radius: 4px;
+  padding: 0.85rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f7fd 100%);
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.35rem;
+  box-shadow: var(--shadow-xs);
 }
 
 .tip-card h4 {
   margin: 0;
-  font-size: 0.94rem;
-  color: var(--color-navy-900);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: #003399;
 }
 
 .tip-card p {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
-/* Caja de confirmación de folio (CP-03) */
 .folio-confirmation {
-  background: #ecfdf5;
-  border: 2px solid #10b981;
-  border-radius: var(--radius-lg);
-  padding: 1.1rem 1.25rem;
+  background: linear-gradient(180deg, #f1fde9 0%, #def6d1 100%);
+  border: 2px solid #3a9d23;
+  border-radius: 5px;
+  padding: 0.95rem 1.1rem;
   margin-bottom: 1rem;
+  box-shadow: var(--shadow-xs);
 }
 
 .folio-code {
   font-family: var(--font-mono);
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #065f46;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1c5c0e;
 }
 
 @media (max-width: 640px) {

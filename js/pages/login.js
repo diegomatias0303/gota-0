@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SIMCRA - Controlador de Inicio de Sesión (RF-01)
+   Gota-0 - Controlador de Inicio de Sesión (RF-01 · Pantalla Bienvenida XP)
    ========================================================================== */
 
 (function () {
@@ -16,13 +16,13 @@
     }
 
     const demoRoles = [
-      { role: 'Administrador', mail: 'admin@cbtis166.edu.mx' },
-      { role: 'Dirección', mail: 'direccion@cbtis166.edu.mx' },
-      { role: 'Administración', mail: 'administracion@cbtis166.edu.mx' },
-      { role: 'Mantenimiento', mail: 'mantenimiento@cbtis166.edu.mx' },
-      { role: 'Docente', mail: 'docente@cbtis166.edu.mx' },
-      { role: 'Alumno', mail: 'alumno@cbtis166.edu.mx' },
-      { role: 'Resp. Ambiental', mail: 'ambiental@cbtis166.edu.mx' }
+      { role: 'Administrador', mail: 'admin@cbtis166.edu.mx', icon: '🛡️', tone: 't-red' },
+      { role: 'Dirección', mail: 'direccion@cbtis166.edu.mx', icon: '🏛️', tone: 't-blue' },
+      { role: 'Administración', mail: 'administracion@cbtis166.edu.mx', icon: '💼', tone: 't-gold' },
+      { role: 'Mantenimiento', mail: 'mantenimiento@cbtis166.edu.mx', icon: '🔧', tone: 't-green' },
+      { role: 'Docente', mail: 'docente@cbtis166.edu.mx', icon: '📚', tone: 't-indigo' },
+      { role: 'Alumno', mail: 'alumno@cbtis166.edu.mx', icon: '🎓', tone: 't-teal' },
+      { role: 'Resp. Ambiental', mail: 'ambiental@cbtis166.edu.mx', icon: '🌿', tone: 't-green' }
     ];
 
     const grid = document.getElementById('demoAccountsGrid');
@@ -35,8 +35,11 @@
     grid.innerHTML = demoRoles.map(function (d) {
       return (
         '<button type="button" class="demo-btn" data-mail="' + SIMCRA.ui.esc(d.mail) + '">' +
-        '  <span class="demo-btn-role">' + SIMCRA.ui.esc(d.role) + '</span>' +
-        '  <span class="demo-btn-mail">' + SIMCRA.ui.esc(d.mail) + '</span>' +
+        '  <span class="demo-tile-icon ' + d.tone + '">' + d.icon + '</span>' +
+        '  <span class="demo-btn-text">' +
+        '    <span class="demo-btn-role">' + SIMCRA.ui.esc(d.role) + '</span>' +
+        '    <span class="demo-btn-mail">' + SIMCRA.ui.esc(d.mail) + '</span>' +
+        '  </span>' +
         '</button>'
       );
     }).join('');
