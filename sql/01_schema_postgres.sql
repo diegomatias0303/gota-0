@@ -159,7 +159,8 @@ FROM cisterna c
 LEFT JOIN lectura l ON l.id_cisterna = c.id_cisterna
 ORDER BY c.id_cisterna, l.fecha DESC;
 
-CREATE OR REPLACE VIEW vw_resumen_mensual_consumo AS
+DROP VIEW IF EXISTS vw_resumen_mensual_consumo;
+CREATE VIEW vw_resumen_mensual_consumo AS
 SELECT
     periodo,
     COUNT(*) AS dias_registrados,
@@ -169,7 +170,8 @@ FROM consumo
 GROUP BY periodo
 ORDER BY periodo DESC;
 
-CREATE OR REPLACE VIEW vw_gasto_mensual_pipas AS
+DROP VIEW IF EXISTS vw_gasto_mensual_pipas;
+CREATE VIEW vw_gasto_mensual_pipas AS
 SELECT
     TO_CHAR(fecha, 'YYYY-MM') AS periodo,
     COUNT(*) AS total_pipas,
@@ -179,7 +181,8 @@ FROM pipa
 GROUP BY TO_CHAR(fecha, 'YYYY-MM')
 ORDER BY periodo DESC;
 
-CREATE OR REPLACE VIEW vw_fugas_por_zona AS
+DROP VIEW IF EXISTS vw_fugas_por_zona;
+CREATE VIEW vw_fugas_por_zona AS
 SELECT
     ubicacion,
     edificio,
