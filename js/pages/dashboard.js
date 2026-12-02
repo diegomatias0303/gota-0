@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Gota-0 - Controlador del Dashboard + Mapa Hidráulico en Vivo
-   2 Cisternas (50,000 L y 35,000 L) + 8 Tinacos (1,200 L en 4 Edificios)
+   Gota-0 - Dashboard Retro 2000s / XP (Secciones Separadas + Dato Primero)
+   Sin muros de texto a primera vista: clic en cualquier dato/% abre detalle
    ========================================================================== */
 
 (function () {
@@ -12,7 +12,8 @@
     selectedPeriod: '',
     simActive: false,
     simTimer: null,
-    simOffsets: {}
+    simOffsets: {},
+    tabs: null
   };
 
   function getEffectiveLevel(dep) {
@@ -24,9 +25,9 @@
   function classifyLevel(pct, settings) {
     const crit = Number(settings.alerta_nivel_critico) || 25;
     const prev = Number(settings.alerta_nivel_preventivo) || 35;
-    if (pct <= crit) return { cls: 'critical', label: 'Crítico', badge: 'badge-danger' };
-    if (pct <= prev) return { cls: 'low', label: 'Preventivo', badge: 'badge-warning' };
-    return { cls: 'normal', label: 'Óptimo', badge: 'badge-eco' };
+    if (pct <= crit) return { cls: 'critical', label: 'CRÍTICO', badge: 'badge-danger' };
+    if (pct <= prev) return { cls: 'low', label: 'PREVENTIVO', badge: 'badge-warning' };
+    return { cls: 'normal', label: 'ÓPTIMO', badge: 'badge-eco' };
   }
 
   function renderHydraulicMap() {
@@ -34,7 +35,6 @@
     const settings = snap.settings;
     const hydro = SIMCRA.metrics.getHydraulicSummary(snap);
 
-    // Recalcular totales con posibles variaciones de simulación en vivo
     let totalDisp = 0;
     hydro.all.forEach(function (d) {
       const pct = getEffectiveLevel(d);
@@ -42,49 +42,41 @@
     });
     const totalPct = hydro.capTotal > 0 ? Math.round((totalDisp / hydro.capTotal) * 100) : 0;
 
-    const pillTotal = document.getElementById('pillTotalAgua');
-    pillTotal.textContent = 'Disponible: ' + SIMCRA.ui.fmtLiters(totalDisp) + ' / ' + SIMCRA.ui.fmtLiters(hydro.capTotal) + ' (' + totalPct + '%)';
+    document.getElementById('pillTotalAgua').textContent = totalPct + '% · ' + SIMCRA.ui.fmtLiters(totalDisp);
 
     const pillFlujo = document.getElementById('pillFlujoVivo');
     if (state.simActive) {
       const flow = (16 + Math.random() * 9.5).toFixed(1);
-      pillFlujo.textContent = '🟢 Telemetría viva · ' + flow + ' L/min';
+      pillFlujo.textContent = 'LIVE ' + flow + ' L/m';
       pillFlujo.classList.add('live');
     } else {
-      pillFlujo.textContent = 'Flujo prom.: ' + ((SIMCRA.metrics.getPeriodMetrics(snap, state.selectedPeriod).consumoPromedioDiario || 15000) / 720).toFixed(1) + ' L/min';
+      const avgFlow = ((SIMCRA.metrics.getPeriodMetrics(snap, state.selectedPeriod).consumoPromedioDiario || 15000) / 720).toFixed(1);
+      pillFlujo.textContent = avgFlow + ' L/m';
       pillFlujo.classList.remove('live');
     }
 
-    // 1. Renderizar las 2 Cisternas (50,000 L y 35,000 L)
-    document.getElementById('mapCisternsStage').innerHTML = hydro.cisternas.map(function (c, idx) {
+    // 1. Cisternas (solo % + nombre + estado; clic = expediente completo)
+    document.getElementById('mapCisternsStage').innerHTML = hydro.cisternas.map(function (c) {
       const pct = getEffectiveLevel(c);
       const st = classifyLevel(pct, settings);
       const litros = Math.round((Number(c.capacidad) * pct) / 100);
-      const pumpText = idx === 0 ? 'Bomba 1: Activa → Edif. A y B' : 'Bomba 2: Activa → Edif. C y D';
 
       return (
-        '<div class="hc-cistern-box ' + (st.cls === 'critical' ? 'critical' : '') + '" data-inspect-dep="' + c.id_cisterna + '" title="Clic para inspeccionar depósito">' +
+        '<div class="hc-cistern-box ' + (st.cls === 'critical' ? 'critical' : '') + '" data-inspect-dep="' + c.id_cisterna + '" title="Clic para abrir expediente">' +
         '  <div class="hc-tank-lg">' +
         '    <div class="hc-wave ' + st.cls + '" style="height:' + pct + '%;"></div>' +
         '    <div class="hc-tank-pct">' + pct + '%</div>' +
         '  </div>' +
         '  <div class="hc-tank-meta">' +
-        '    <div class="flex items-center justify-between gap-1 flex-wrap">' +
-        '      <h3 class="hc-tank-name">' + SIMCRA.ui.esc(c.nombre) + '</h3>' +
-        '      <span class="badge ' + st.badge + '">' + SIMCRA.ui.esc(st.label) + '</span>' +
-        '    </div>' +
-        '    <div class="hc-tank-loc">' + SIMCRA.ui.esc(c.ubicacion) + '</div>' +
-        '    <div class="hc-tank-liters">' + SIMCRA.ui.fmtLiters(litros) + ' <span class="hc-tank-cap">/ ' + SIMCRA.ui.fmtLiters(c.capacidad) + '</span></div>' +
-        '    <div class="hc-pump-row">' +
-        '      <span>⚙️ ' + pumpText + '</span>' +
-        '      <span>· Lectura: ' + SIMCRA.ui.fmtDateTime(c.ultimaFecha) + '</span>' +
-        '    </div>' +
+        '    <h3 class="hc-tank-name">' + SIMCRA.ui.esc(c.nombre) + '</h3>' +
+        '    <div class="hc-tank-liters">' + SIMCRA.ui.fmtLiters(litros) + '</div>' +
+        '    <div><span class="badge ' + st.badge + '">' + st.label + '</span></div>' +
         '  </div>' +
         '</div>'
       );
     }).join('');
 
-    // 2. Renderizar los 4 Edificios con sus 2 Tinacos de 1,200 L cada uno (8 Tinacos en total)
+    // 2. Edificios y Tinacos (solo % + código; clic = expediente completo)
     document.getElementById('mapBuildingsGrid').innerHTML = hydro.edificios.map(function (ed) {
       const hasLeak = ed.fugasActivas.length > 0;
       let edDisp = 0;
@@ -94,36 +86,102 @@
         const st = classifyLevel(pct, settings);
         const lit = Math.round((Number(t.capacidad) * pct) / 100);
         edDisp += lit;
+        const shortName = String(t.nombre || '').replace(/^Tinaco\s+/i, '');
         return (
-          '<div class="tinaco-unit" data-inspect-dep="' + t.id_cisterna + '" title="' + SIMCRA.ui.esc(t.ubicacion) + '">' +
+          '<div class="tinaco-unit" data-inspect-dep="' + t.id_cisterna + '" title="Clic para abrir ' + SIMCRA.ui.esc(t.nombre) + '">' +
           '  <div class="tinaco-cylinder">' +
           '    <div class="tinaco-fill ' + st.cls + '" style="height:' + pct + '%;"></div>' +
           '    <div class="tinaco-pct">' + pct + '%</div>' +
           '  </div>' +
-          '  <div class="tinaco-name">' + SIMCRA.ui.esc(t.nombre) + '</div>' +
-          '  <div class="tinaco-liters">' + SIMCRA.ui.fmtNumber(lit) + ' / ' + SIMCRA.ui.fmtNumber(t.capacidad) + ' L</div>' +
+          '  <div class="tinaco-name">' + SIMCRA.ui.esc(shortName) + '</div>' +
           '</div>'
         );
       }).join('');
 
       const statusPill = hasLeak
-        ? '<button type="button" class="building-leak-pill" data-inspect-building="' + SIMCRA.ui.esc(ed.nombre) + '">🚨 ' + ed.fugasActivas.length + ' fuga</button>'
-        : '<span class="building-ok-pill">✓ Normal</span>';
+        ? '<button type="button" class="building-leak-pill" data-inspect-building="' + SIMCRA.ui.esc(ed.nombre) + '">!' + ed.fugasActivas.length + ' FUGA</button>'
+        : '<span class="building-ok-pill">OK</span>';
+
+      const edPct = ed.capacidad > 0 ? Math.round((edDisp / ed.capacidad) * 100) : 0;
 
       return (
         '<article class="building-card' + (hasLeak ? ' has-leak' : '') + '">' +
         '  <div class="building-head">' +
-        '    <span class="building-name">🏫 ' + SIMCRA.ui.esc(ed.nombre) + '</span>' +
+        '    <span class="building-name">' + SIMCRA.ui.esc(ed.nombre) + '</span>' +
              statusPill +
         '  </div>' +
-        '  <div class="tinacos-pair">' + tinacosHtml + '</div>' +
+        '  <div class="tinacos-pair">' + (tinacosHtml || '<div class="xs text-muted">—</div>') + '</div>' +
         '  <div class="building-foot">' +
-        '    <span>2 tinacos · ' + SIMCRA.ui.fmtLiters(ed.capacidad) + '</span>' +
-        '    <strong>' + SIMCRA.ui.fmtLiters(edDisp) + '</strong>' +
+        '    <span>' + edPct + '%</span>' +
+        '    <span>' + SIMCRA.ui.fmtLiters(edDisp) + '</span>' +
         '  </div>' +
         '</article>'
       );
     }).join('');
+  }
+
+  function renderCharts() {
+    const snap = state.snapshot;
+    if (!snap) return;
+    const period = state.selectedPeriod;
+    const settings = snap.settings;
+    const m = SIMCRA.metrics.getPeriodMetrics(snap, period);
+    const impact = SIMCRA.metrics.getImpactComparison(snap);
+
+    const consumosPeriodo = (snap.consumos || [])
+      .filter(function (c) { return (c.periodo || String(c.fecha).slice(0, 7)) === period; })
+      .sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)); });
+
+    const umbral = Math.round(
+      (Number(settings.consumo_diario_esperado) || 15500) *
+      (1 + (Number(settings.alerta_consumo_porcentaje) || 25) / 100)
+    );
+    document.getElementById('dashThresholdBadge').textContent = 'UMBRAL: ' + SIMCRA.ui.fmtLiters(umbral);
+
+    SIMCRA.charts.drawLineChart(document.getElementById('chartConsumoDiario'), {
+      labels: consumosPeriodo.map(function (c) { return String(c.fecha).slice(5); }),
+      values: consumosPeriodo.map(function (c) { return Number(c.litros) || 0; }),
+      threshold: umbral,
+      thresholdLabel: 'RF-13',
+      color: '#0054e3',
+      unit: 'L'
+    });
+
+    const usoEfectivo = Math.max(0, m.totalLitros - m.litrosDesperdiciados);
+    const ahorroMensual = Math.max(0, impact.ahorroDiarioLitros * Math.max(1, m.registrosConsumo));
+    const wastePct = m.totalLitros > 0 ? ((m.litrosDesperdiciados / m.totalLitros) * 100).toFixed(1) : '0.0';
+
+    SIMCRA.charts.drawDonutChart(document.getElementById('chartDonutAgua'), {
+      segments: [
+        { label: 'Uso efectivo', value: usoEfectivo, color: '#0054e3' },
+        { label: 'Desperdicio', value: m.litrosDesperdiciados, color: '#cc2914' },
+        { label: 'Ahorro', value: ahorroMensual, color: '#2f8e1a' }
+      ],
+      centerValue: wastePct + '%',
+      centerLabel: 'DESPERDICIO'
+    });
+
+    document.getElementById('donutLegend').innerHTML =
+      '<span class="legend-item"><span class="legend-swatch" style="background:#0054e3;"></span>Uso (' + SIMCRA.ui.fmtLiters(usoEfectivo) + ')</span>' +
+      '<span class="legend-item"><span class="legend-swatch" style="background:#cc2914;"></span>Fugas (' + SIMCRA.ui.fmtLiters(m.litrosDesperdiciados) + ')</span>' +
+      '<span class="legend-item"><span class="legend-swatch" style="background:#2f8e1a;"></span>Ahorro (' + SIMCRA.ui.fmtLiters(ahorroMensual) + ')</span>';
+
+    SIMCRA.charts.drawBarChart(document.getElementById('chartComparativa'), {
+      labels: ['Consumo/Día', 'Pipas ($)', 'Desperdicio'],
+      datasets: [
+        {
+          label: 'Antes',
+          color: '#7f9db9',
+          values: [impact.antes.consumoPromedioDiario, impact.antes.gastoPipas, impact.antes.litrosDesperdiciados]
+        },
+        {
+          label: 'Después',
+          color: '#2f8e1a',
+          values: [impact.despues.consumoPromedioDiario, impact.despues.gastoPipas, impact.despues.litrosDesperdiciados]
+        }
+      ],
+      unit: ''
+    });
   }
 
   function renderDashboard() {
@@ -134,23 +192,36 @@
     const impact = SIMCRA.metrics.getImpactComparison(snap);
     const hydro = SIMCRA.metrics.getHydraulicSummary(snap);
 
-    document.getElementById('dashPeriodSubtitle').textContent =
-      'Periodo ' + SIMCRA.ui.fmtPeriod(period) +
-      ' · 2 Cisternas (85,000 L) + 8 Tinacos (9,600 L) · ' +
-      SIMCRA.ui.fmtNumber(settings.poblacion_alumnos) + ' alumnos';
-
-    // 1. Ticker compacto de alertas
+    // 1. Franja compacta de alertas (solo cifras/etiquetas; clic = contenido completo)
     const stripEl = document.getElementById('dashAlertsStrip');
     if (state.alerts.length) {
-      const top = state.alerts[0];
+      const pills = state.alerts.slice(0, 4).map(function (a, i) {
+        const key = 'dash_alert_' + i;
+        SIMCRA.ui.registerDetail(key, {
+          title: a.tipo + ' · ' + a.titulo,
+          bodyHtml: SIMCRA.ui.buildDetailBody(
+            [
+              { k: 'Categoría', v: a.tipo },
+              { k: 'Severidad', v: a.severity.toUpperCase() }
+            ],
+            a.descripcion
+          ),
+          footerHtml:
+            '<a class="btn btn-primary" href="' + SIMCRA.ui.esc(a.link) + '">Ir al módulo →</a>' +
+            '<button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>'
+        });
+        const shortTag = a.shortMetric || (a.titulo.length > 22 ? a.titulo.slice(0, 22) + '…' : a.titulo);
+        return '<button type="button" class="alert-pill-btn" data-detail-key="' + key + '">' + SIMCRA.ui.esc(shortTag) + '</button>';
+      }).join('');
+
       stripEl.innerHTML =
         '<div class="alert-strip">' +
         '  <div class="alert-strip-left">' +
         '    <span class="alert-pulse-dot"></span>' +
-        '    <div class="small"><strong>' + state.alerts.length + ' alertas activas:</strong> ' +
-             SIMCRA.ui.esc(top.titulo) + ' — <span class="text-secondary">' + SIMCRA.ui.esc(top.descripcion) + '</span></div>' +
+        '    <strong class="font-mono">' + state.alerts.length + ' ALERTAS:</strong>' +
+             pills +
         '  </div>' +
-        '  <button type="button" class="btn btn-danger btn-sm no-print" id="btnViewAllAlerts">Ver todas (' + state.alerts.length + ')</button>' +
+        '  <button type="button" class="btn btn-danger btn-sm no-print" id="btnViewAllAlerts">Abrir [' + state.alerts.length + ']</button>' +
         '</div>';
       document.getElementById('btnViewAllAlerts').addEventListener('click', function () {
         SIMCRA.layout.showAlertsModal(state.alerts);
@@ -159,184 +230,214 @@
       stripEl.innerHTML = '';
     }
 
-    // 2. Mapa Hidráulico en Vivo
+    // 2. Mapa Hidráulico
     renderHydraulicMap();
 
-    // 3. 6 KPIs balanceados (3x2)
-    const kpis = [
-      {
-        tone: '',
-        label: 'Consumo Promedio Diario',
-        icon: '💧',
+    // 3. 6 Indicadores KPI (SOLO DATO O PORCENTAJE A PRIMERA VISTA)
+    const kpiTiles = [
+      SIMCRA.ui.renderDataTile({
+        key: 'dash_kpi_consumo',
+        label: 'Consumo / Día',
         value: SIMCRA.ui.fmtLiters(m.consumoPromedioDiario),
-        foot: 'Acumulado periodo: ' + SIMCRA.ui.fmtLiters(m.totalLitros)
-      },
-      {
+        modalTitle: 'Consumo Promedio Diario · ' + SIMCRA.ui.fmtPeriod(period),
+        kv: [
+          { k: 'Promedio diario', v: SIMCRA.ui.fmtLiters(m.consumoPromedioDiario) },
+          { k: 'Acumulado periodo', v: SIMCRA.ui.fmtLiters(m.totalLitros) },
+          { k: 'Días medidos', v: String(m.registrosConsumo) },
+          { k: 'Referencia esperada', v: SIMCRA.ui.fmtLiters(settings.consumo_diario_esperado) }
+        ],
+        description: 'Promedio diario calculado sobre las lecturas de medidores registradas en ' + SIMCRA.ui.fmtPeriod(period) + '.'
+      }),
+      SIMCRA.ui.renderDataTile({
+        key: 'dash_kpi_alumno',
         tone: 'eco',
-        label: 'Consumo por Alumno / Día',
-        icon: '🎓',
+        label: 'L / Alumno·Día',
         value: SIMCRA.ui.fmtNumber(m.litrosPorAlumnoDia, 2) + ' L',
-        foot: 'Población: ' + SIMCRA.ui.fmtNumber(m.alumnos) + ' alumnos'
-      },
-      {
+        modalTitle: 'Indicador de Consumo por Alumno (RF-17)',
+        kv: [
+          { k: 'Litros/alumno/día', v: SIMCRA.ui.fmtNumber(m.litrosPorAlumnoDia, 2) + ' L' },
+          { k: 'Litros/alumno/mes', v: SIMCRA.ui.fmtNumber(m.litrosPorAlumnoPeriodo, 1) + ' L' },
+          { k: 'Población escolar', v: SIMCRA.ui.fmtNumber(m.alumnos) + ' alumnos' },
+          { k: 'Línea base anterior', v: SIMCRA.ui.fmtNumber(impact.antes.litrosPorAlumnoDia, 2) + ' L' }
+        ],
+        description: 'Mide el consumo promedio diario dividido entre la matrícula oficial del CBTis No. 166 para evaluar hábitos de ahorro.'
+      }),
+      SIMCRA.ui.renderDataTile({
+        key: 'dash_kpi_storage',
         tone: hydro.pctTotal <= 35 ? 'danger' : 'navy',
-        label: 'Almacenamiento Total (10 Depósitos)',
-        icon: '🛢️',
+        label: 'Almacenamiento',
         value: hydro.pctTotal + '%',
-        foot: SIMCRA.ui.fmtLiters(hydro.dispTotal) + ' de ' + SIMCRA.ui.fmtLiters(hydro.capTotal) + ' (2 cisternas + 8 tinacos)'
-      },
-      {
+        progressPct: hydro.pctTotal,
+        progressTone: hydro.pctTotal <= 35 ? 'danger' : '',
+        modalTitle: 'Almacenamiento Total del Plantel',
+        kv: [
+          { k: 'Nivel global', v: hydro.pctTotal + '%' },
+          { k: 'Agua disponible', v: SIMCRA.ui.fmtLiters(hydro.dispTotal) },
+          { k: 'Capacidad total', v: SIMCRA.ui.fmtLiters(hydro.capTotal) },
+          { k: 'Infraestructura', v: hydro.cisternas.length + ' cisternas + ' + hydro.tinacos.length + ' tinacos' }
+        ],
+        description: 'Suma instantánea del agua disponible en las 2 cisternas subterráneas (50k/35k L) y los 8 tinacos de azotea (1,200 L c/u).',
+        modalFooter: '<a href="cisternas.html#cisternas" class="btn btn-primary">Ver depósitos</a><button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>'
+      }),
+      SIMCRA.ui.renderDataTile({
+        key: 'dash_kpi_waste',
         tone: 'danger',
-        label: 'Litros Desperdiciados (Fugas)',
-        icon: '🚿',
+        label: 'Desperdicio Fugas',
         value: SIMCRA.ui.fmtLiters(m.litrosDesperdiciados),
-        foot: m.fugasPendientes + ' fugas activas · Atención prom.: ' + SIMCRA.ui.fmtHours(m.tiempoPromedioAtencionHoras)
-      },
-      {
+        modalTitle: 'Litros Desperdiciados Estimados por Fugas',
+        kv: [
+          { k: 'Desperdicio periodo', v: SIMCRA.ui.fmtLiters(m.litrosDesperdiciados) },
+          { k: 'Fugas activas', v: String(m.fugasPendientes) },
+          { k: 'Fugas atendidas', v: String(m.fugasAtendidas) },
+          { k: 'Atención promedio', v: SIMCRA.ui.fmtHours(m.tiempoPromedioAtencionHoras) }
+        ],
+        description: 'Volumen estimado perdido por fugas registradas en el periodo seleccionado.',
+        modalFooter: '<a href="fugas.html#activos" class="btn btn-danger">Ver reportes activos</a><button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>'
+      }),
+      SIMCRA.ui.renderDataTile({
+        key: 'dash_kpi_pipas',
         tone: 'warning',
-        label: 'Pipas y Gasto Mensual (' + m.numPipas + ')',
-        icon: '🚛',
+        label: 'Gasto Pipas',
         value: SIMCRA.ui.fmtCurrency(m.gastoPipas),
-        foot: SIMCRA.ui.fmtLiters(m.litrosPipas) + ' comprados externamente'
-      },
-      {
+        modalTitle: 'Abastecimiento Externo en Pipas (HU-13)',
+        kv: [
+          { k: 'Gasto del periodo', v: SIMCRA.ui.fmtCurrency(m.gastoPipas) },
+          { k: 'Pipas recibidas', v: String(m.numPipas) },
+          { k: 'Litros abastecidos', v: SIMCRA.ui.fmtLiters(m.litrosPipas) },
+          { k: 'Gasto por alumno', v: SIMCRA.ui.fmtCurrency(m.gastoPorAlumno) }
+        ],
+        description: 'Inversión económica destinada a la compra de pipas externas durante ' + SIMCRA.ui.fmtPeriod(period) + '.',
+        modalFooter: '<a href="pipas.html#resumen" class="btn btn-primary">Ir a Pipas</a><button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>'
+      }),
+      SIMCRA.ui.renderDataTile({
+        key: 'dash_kpi_impact',
         tone: impact.reduccionPct >= 0 ? 'eco' : 'danger',
-        label: 'Impacto Antes vs Después',
-        icon: '🌱',
+        label: 'Reducción Total',
         value: (impact.reduccionPct >= 0 ? '-' : '+') + Math.abs(impact.reduccionPct) + '%',
-        foot: 'Ahorro en pipas: ' + SIMCRA.ui.fmtCurrency(Math.max(0, impact.ahorroPesos))
-      }
+        modalTitle: 'Evaluación Antes vs Después (Sección 17)',
+        kv: [
+          { k: 'Variación consumo', v: (impact.reduccionPct >= 0 ? '-' : '+') + Math.abs(impact.reduccionPct) + '%' },
+          { k: 'Ahorro diario', v: SIMCRA.ui.fmtLiters(impact.ahorroDiarioLitros) },
+          { k: 'Ahorro en pipas', v: SIMCRA.ui.fmtCurrency(Math.max(0, impact.ahorroPesos)) },
+          { k: 'Proyección anual', v: SIMCRA.ui.fmtLiters(impact.ahorroAnualEstimadoLitros) }
+        ],
+        description: 'Comparación directa entre la línea base (' + SIMCRA.ui.fmtPeriod(impact.antes.periodo) + ') y el periodo actual (' + SIMCRA.ui.fmtPeriod(impact.despues.periodo) + ').',
+        modalFooter: '<a href="metas-reportes.html#reporte" class="btn btn-eco">Ver reporte completo</a><button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>'
+      })
     ];
 
-    document.getElementById('dashKpiGrid').innerHTML = kpis.map(function (k) {
-      return (
-        '<article class="kpi-card ' + k.tone + '">' +
-        '  <div class="kpi-top">' +
-        '    <span class="kpi-label">' + SIMCRA.ui.esc(k.label) + '</span>' +
-        '    <span class="kpi-icon">' + k.icon + '</span>' +
-        '  </div>' +
-        '  <div class="kpi-value">' + SIMCRA.ui.esc(k.value) + '</div>' +
-        '  <div class="kpi-foot">' + SIMCRA.ui.esc(k.foot) + '</div>' +
-        '</article>'
-      );
-    }).join('');
+    document.getElementById('dashKpiGrid').innerHTML = kpiTiles.join('');
 
-    // 4. Gráfica 1: Tendencia diaria con umbral RF-13
-    const consumosPeriodo = (snap.consumos || [])
-      .filter(function (c) { return (c.periodo || String(c.fecha).slice(0, 7)) === period; })
-      .sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)); });
+    // 4. Gráficas
+    if (!state.tabs || state.tabs.getActive() === 'graficas') {
+      renderCharts();
+    }
 
-    const umbral = Math.round(
-      (Number(settings.consumo_diario_esperado) || 15500) *
-      (1 + (Number(settings.alerta_consumo_porcentaje) || 25) / 100)
-    );
-    document.getElementById('dashThresholdBadge').textContent = 'Umbral: ' + SIMCRA.ui.fmtLiters(umbral);
-
-    SIMCRA.charts.drawLineChart(document.getElementById('chartConsumoDiario'), {
-      labels: consumosPeriodo.map(function (c) { return String(c.fecha).slice(5); }),
-      values: consumosPeriodo.map(function (c) { return Number(c.litros) || 0; }),
-      threshold: umbral,
-      thresholdLabel: 'Alerta RF-13',
-      color: '#1f75e8',
-      unit: 'L'
-    });
-
-    // 5. Gráfica 2: Dona de Litros Desperdiciados vs Uso Efectivo vs Ahorro
-    const usoEfectivo = Math.max(0, m.totalLitros - m.litrosDesperdiciados);
-    const ahorroMensual = Math.max(0, impact.ahorroDiarioLitros * Math.max(1, m.registrosConsumo));
-    const wastePct = m.totalLitros > 0 ? ((m.litrosDesperdiciados / m.totalLitros) * 100).toFixed(1) : '0.0';
-
-    SIMCRA.charts.drawDonutChart(document.getElementById('chartDonutAgua'), {
-      segments: [
-        { label: 'Uso escolar efectivo', value: usoEfectivo, color: '#1f75e8' },
-        { label: 'Desperdicio por fugas', value: m.litrosDesperdiciados, color: '#d9361e' },
-        { label: 'Ahorro vs Línea Base', value: ahorroMensual, color: '#3a9d23' }
-      ],
-      centerValue: wastePct + '%',
-      centerLabel: 'Desperdicio est.'
-    });
-
-    document.getElementById('donutLegend').innerHTML =
-      '<span class="legend-item"><span class="legend-swatch" style="background:#1f75e8;"></span>Uso efectivo (' + SIMCRA.ui.fmtLiters(usoEfectivo) + ')</span>' +
-      '<span class="legend-item"><span class="legend-swatch" style="background:#d9361e;"></span>Desperdicio fugas (' + SIMCRA.ui.fmtLiters(m.litrosDesperdiciados) + ')</span>' +
-      '<span class="legend-item"><span class="legend-swatch" style="background:#3a9d23;"></span>Ahorro periodo (' + SIMCRA.ui.fmtLiters(ahorroMensual) + ')</span>';
-
-    // 6. Gráfica 3: Comparativa Antes vs Después
-    SIMCRA.charts.drawBarChart(document.getElementById('chartComparativa'), {
-      labels: ['Consumo/Día (L)', 'Gasto Pipas ($)', 'Desperdicio (L)'],
-      datasets: [
-        {
-          label: 'Antes',
-          color: '#7f9db9',
-          values: [impact.antes.consumoPromedioDiario, impact.antes.gastoPipas, impact.antes.litrosDesperdiciados]
-        },
-        {
-          label: 'Después',
-          color: '#3a9d23',
-          values: [impact.despues.consumoPromedioDiario, impact.despues.gastoPipas, impact.despues.litrosDesperdiciados]
-        }
-      ],
-      unit: ''
-    });
-
-    // 7. Fugas activas
+    // 5. Fugas activas (tabla compacta · clic abre detalle completo)
     const activas = (snap.fugas || [])
       .filter(function (f) { return f.estado !== 'Atendida'; })
       .sort(function (a, b) { return String(b.fecha_reporte).localeCompare(String(a.fecha_reporte)); });
 
+    const tabBadge = document.getElementById('dashTabLeaksCount');
+    if (tabBadge) tabBadge.textContent = String(activas.length);
+
     const leaksBody = document.getElementById('dashLeaksBody');
     if (!activas.length) {
-      leaksBody.innerHTML = '<tr><td colspan="5" class="empty-state">No hay fugas activas actualmente.</td></tr>';
+      leaksBody.innerHTML = '<tr><td colspan="6" class="empty-state">Sin fugas activas.</td></tr>';
     } else {
       leaksBody.innerHTML = activas.map(function (f) {
+        const key = 'dash_leak_' + f.id_fuga;
+        const safeSrc = SIMCRA.ui.safePhotoSrc(f.fotografia);
+        const photoExtra = safeSrc ? '<img src="' + SIMCRA.ui.esc(safeSrc) + '" alt="Evidencia" style="width:100%;border:2px solid #003c74;">' : '';
+        SIMCRA.ui.registerDetail(key, {
+          title: 'Reporte ' + f.folio + ' · ' + f.ubicacion,
+          bodyHtml: SIMCRA.ui.buildDetailBody(
+            [
+              { k: 'Folio', v: f.folio },
+              { k: 'Prioridad / Estado', v: f.prioridad + ' · ' + f.estado },
+              { k: 'Reportó', v: f.usuario_reporta || 'Comunidad' },
+              { k: 'Fecha reporte', v: SIMCRA.ui.fmtDateTime(f.fecha_reporte) },
+              { k: 'Tipo', v: f.tipo || 'General' },
+              { k: 'Desperdicio est.', v: SIMCRA.ui.fmtLiters(f.litros_desperdiciados_est || 350) }
+            ],
+            f.descripcion,
+            photoExtra
+          ),
+          footerHtml: '<a href="fugas.html#activos" class="btn btn-danger">Gestionar fuga</a><button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>'
+        });
+
         return (
-          '<tr>' +
-          '  <td class="font-mono fw-600">' + SIMCRA.ui.esc(f.folio) + '</td>' +
+          '<tr class="clickable-row" data-detail-key="' + key + '">' +
+          '  <td class="font-mono fw-700">' + SIMCRA.ui.esc(f.folio) + '</td>' +
           '  <td>' + SIMCRA.ui.esc(f.ubicacion) + '</td>' +
           '  <td>' + SIMCRA.ui.priorityBadge(f.prioridad) + '</td>' +
-          '  <td class="text-right tabular-nums text-danger fw-600">' + SIMCRA.ui.fmtLiters(f.litros_desperdiciados_est || 350) + '</td>' +
+          '  <td class="text-right font-mono text-danger fw-700">' + SIMCRA.ui.fmtLiters(f.litros_desperdiciados_est || 350) + '</td>' +
           '  <td>' + SIMCRA.ui.leakStatusBadge(f.estado) + '</td>' +
+          '  <td class="no-print"><button type="button" class="btn btn-outline btn-sm" data-detail-key="' + key + '">Abrir</button></td>' +
           '</tr>'
         );
       }).join('');
     }
 
-    // 8. Metas
+    // 6. Metas (solo fichas con porcentaje; clic = estrategia y litros)
     const goalsBox = document.getElementById('dashGoalsBox');
     const metas = snap.metas || [];
     goalsBox.innerHTML = metas.map(function (meta) {
       const st = SIMCRA.metrics.getGoalStatus(meta, snap);
       const pctWidth = Math.min(100, st.porcentajeUsoObjetivo || 0);
-      const barTone = st.actualDiario === 0 ? '' : (st.cumplido ? 'eco' : 'danger');
-      return (
-        '<div class="mb-2" style="padding-bottom:.8rem;border-bottom:1px solid var(--border-color);">' +
-        '  <div class="flex items-center justify-between gap-1 mb-1">' +
-        '    <strong>' + SIMCRA.ui.esc(SIMCRA.ui.fmtPeriod(meta.periodo)) + ' · Meta -' + meta.porcentaje_reduccion + '%</strong>' +
-        '    <span class="badge ' + (st.actualDiario === 0 ? 'badge-neutral' : (st.cumplido ? 'badge-eco' : 'badge-danger')) + '">' +
-               (st.actualDiario === 0 ? 'Programada' : (st.cumplido ? 'En meta' : 'Por encima')) +
-        '    </span>' +
-        '  </div>' +
-        '  <div class="small text-secondary mb-1">Objetivo: <strong>' + SIMCRA.ui.fmtLiters(st.objetivoDiario) + '/día</strong> · Real: <strong>' + (st.actualDiario ? SIMCRA.ui.fmtLiters(st.actualDiario) : 'Sin datos') + '</strong></div>' +
-        '  <div class="progress-track"><div class="progress-bar ' + barTone + '" style="width:' + pctWidth + '%;"></div></div>' +
-        '</div>'
-      );
+      const tone = st.actualDiario === 0 ? 'navy' : (st.cumplido ? 'eco' : 'danger');
+      const statusTxt = st.actualDiario === 0 ? 'PROGRAMADA' : (st.cumplido ? 'EN META' : 'EXCEDIDA');
+      return SIMCRA.ui.renderDataTile({
+        key: 'dash_goal_' + meta.id_meta,
+        tone: tone,
+        label: SIMCRA.ui.fmtPeriod(meta.periodo),
+        value: '-' + meta.porcentaje_reduccion + '%',
+        progressPct: pctWidth,
+        progressTone: tone === 'navy' ? '' : tone,
+        badgeHtml: '<span class="badge ' + (tone === 'eco' ? 'badge-eco' : (tone === 'danger' ? 'badge-danger' : 'badge-neutral')) + '">' + statusTxt + '</span>',
+        modalTitle: 'Meta Institucional · ' + SIMCRA.ui.fmtPeriod(meta.periodo),
+        kv: [
+          { k: 'Reducción objetivo', v: '-' + meta.porcentaje_reduccion + '%' },
+          { k: 'Estado actual', v: statusTxt },
+          { k: 'Objetivo diario', v: SIMCRA.ui.fmtLiters(st.objetivoDiario) + '/día' },
+          { k: 'Consumo real', v: st.actualDiario ? SIMCRA.ui.fmtLiters(st.actualDiario) + '/día' : 'Sin mediciones' }
+        ],
+        description: meta.descripcion || 'Meta institucional de ahorro de agua del CBTis No. 166.',
+        modalFooter: '<a href="metas-reportes.html#metas" class="btn btn-eco">Administrar metas</a><button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>'
+      });
     }).join('');
 
-    // 9. Diagrama de arquitectura del sistema (Esquema inferior PDF)
+    // 7. Arquitectura (nodos compactos con cifra · clic = ficha técnica completa)
     const isPg = SIMCRA.repo.isApiMode();
-    document.getElementById('archStatusBadge').textContent = isPg ? 'PostgreSQL + API Activos' : 'Frontend Local + Listo para PostgreSQL';
-    document.getElementById('archFlowBox').innerHTML =
-      '<div class="arch-node active"><div class="arch-node-icon">👥</div><div class="arch-node-title">Usuarios (7 roles)</div><div class="arch-node-sub">Dirección, Manto., Alumnos</div></div>' +
-      '<span class="arch-arrow">→</span>' +
-      '<div class="arch-node active"><div class="arch-node-icon">💻</div><div class="arch-node-title">Frontend Gota-0</div><div class="arch-node-sub">HTML5 · CSS3 · JS</div></div>' +
-      '<span class="arch-arrow">→</span>' +
-      '<div class="arch-node ' + (isPg ? 'eco' : '') + '"><div class="arch-node-icon">🔌</div><div class="arch-node-title">API REST</div><div class="arch-node-sub">HTTP/HTTPS · /api/*</div></div>' +
-      '<span class="arch-arrow">→</span>' +
-      '<div class="arch-node ' + (isPg ? 'eco' : '') + '"><div class="arch-node-icon">⚙️</div><div class="arch-node-title">Backend Node.js</div><div class="arch-node-sub">Express · Lógica y Alertas</div></div>' +
-      '<span class="arch-arrow">→</span>' +
-      '<div class="arch-node ' + (isPg ? 'eco' : '') + '"><div class="arch-node-icon">🐘</div><div class="arch-node-title">PostgreSQL</div><div class="arch-node-sub">10 tablas · DBeaver</div></div>' +
-      '<span class="arch-arrow">←</span>' +
-      '<div class="arch-node ' + (state.simActive ? 'eco' : '') + '"><div class="arch-node-icon">📡</div><div class="arch-node-title">Sensores (Etapa 2)</div><div class="arch-node-sub">' + (state.simActive ? 'Simulación activa' : 'Nivel y flujo IoT') + '</div></div>';
+    document.getElementById('archStatusBadge').textContent = isPg ? 'POSTGRESQL ACTIVO' : 'LOCAL + LISTO PG';
+    const nodes = [
+      { key: 'arch_users', cls: 'active', title: 'Perfiles', stat: '7 ROLES', desc: 'Control de acceso basado en roles (RBAC): Administrador, Dirección, Administración, Mantenimiento, Docente, Alumno y Responsable Ambiental con cookies firmadas HttpOnly.' },
+      { key: 'arch_ui', cls: 'active', title: 'Frontend', stat: 'XP / 2000', desc: 'HTML5, CSS3 y JavaScript puro modular sin frameworks pesados. Estética retro Windows XP / Portal Web 2000 con secciones separadas y vista de datos al primer vistazo.' },
+      { key: 'arch_api', cls: isPg ? 'eco' : '', title: 'API REST', stat: '14 RUTAS', desc: 'Endpoints protegidos bajo /api/* con validación de entrada, generación atómica de folios de fuga y carga consolidada vía /api/snapshot.' },
+      { key: 'arch_node', cls: isPg ? 'eco' : '', title: 'Backend', stat: 'EXPRESS', desc: 'Servidor Node.js + Express con cifrado scrypt, firma HMAC-SHA256 de sesiones, cabeceras de seguridad y lista blanca de carpetas públicas.' },
+      { key: 'arch_pg', cls: isPg ? 'eco' : '', title: 'PostgreSQL', stat: '10 TABLAS', desc: 'Base de datos relacional con 10 tablas normalizadas, llaves foráneas, 4 vistas analíticas y soporte directo para Render y DBeaver.' },
+      { key: 'arch_iot', cls: state.simActive ? 'eco' : '', title: 'Sensores', stat: state.simActive ? 'LIVE' : 'ETAPA 2', desc: 'Preparado para sensores ultrasónicos de nivel y caudalímetros IoT mediante la columna origen (Manual/Sensor) en la tabla lectura.' }
+    ];
+
+    document.getElementById('archFlowBox').innerHTML = nodes.map(function (n, idx) {
+      SIMCRA.ui.registerDetail(n.key, {
+        title: 'Arquitectura · ' + n.title + ' (' + n.stat + ')',
+        bodyHtml: SIMCRA.ui.buildDetailBody(
+          [
+            { k: 'Capa', v: n.title },
+            { k: 'Indicador', v: n.stat }
+          ],
+          n.desc
+        )
+      });
+      return (
+        '<button type="button" class="arch-node ' + n.cls + '" data-detail-key="' + n.key + '">' +
+        '  <div class="arch-node-title">' + n.title + '</div>' +
+        '  <div class="arch-node-stat">' + n.stat + '</div>' +
+        '</button>' +
+        (idx < nodes.length - 1 ? '<span class="arch-arrow">→</span>' : '')
+      );
+    }).join('');
   }
 
   function inspectDeposit(id) {
@@ -348,17 +449,20 @@
     const lit = Math.round((Number(dep.capacidad) * pct) / 100);
 
     SIMCRA.ui.openModal({
-      title: (dep.tipo === 'Tinaco' ? '🛢️ ' : '💧 ') + dep.nombre,
-      bodyHtml:
-        '<div class="grid grid-2 mb-2">' +
-        '  <div class="tip-card"><div class="xs text-muted">Tipo / Zona</div><div class="fw-700">' + SIMCRA.ui.esc(dep.tipo || 'Cisterna') + ' · ' + SIMCRA.ui.esc(dep.edificio || 'General') + '</div></div>' +
-        '  <div class="tip-card"><div class="xs text-muted">Nivel actual</div><div class="fw-700">' + pct + '% <span class="badge ' + st.badge + '">' + st.label + '</span></div></div>' +
-        '  <div class="tip-card"><div class="xs text-muted">Volumen disponible</div><div class="fw-700 tabular-nums">' + SIMCRA.ui.fmtLiters(lit) + ' / ' + SIMCRA.ui.fmtLiters(dep.capacidad) + '</div></div>' +
-        '  <div class="tip-card"><div class="xs text-muted">Última lectura</div><div class="fw-700">' + SIMCRA.ui.fmtDateTime(dep.ultimaFecha) + '</div></div>' +
-        '</div>' +
-        '<p class="small text-secondary mb-0"><strong>Ubicación:</strong> ' + SIMCRA.ui.esc(dep.ubicacion) + '</p>',
+      title: 'Inspector Hidráulico · ' + dep.nombre,
+      bodyHtml: SIMCRA.ui.buildDetailBody(
+        [
+          { k: 'Tipo / Edificio', v: (dep.tipo || 'Cisterna') + ' · ' + (dep.edificio || 'General') },
+          { k: 'Nivel actual', v: pct + '% (' + st.label + ')' },
+          { k: 'Volumen disponible', v: SIMCRA.ui.fmtLiters(lit) + ' / ' + SIMCRA.ui.fmtLiters(dep.capacidad) },
+          { k: 'Estado operativo', v: dep.estado || 'Activa' },
+          { k: 'Última lectura', v: SIMCRA.ui.fmtDateTime(dep.ultimaFecha) },
+          { k: 'Registró', v: dep.ultimoUsuario || '—' }
+        ],
+        'Ubicación: ' + dep.ubicacion
+      ),
       footerHtml:
-        '<a href="cisternas.html" class="btn btn-primary">Registrar nueva lectura</a>' +
+        '<a href="cisternas.html#lectura" class="btn btn-primary">Capturar lectura</a>' +
         '<button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>'
     });
   }
@@ -368,7 +472,7 @@
     const ed = hydro.edificios.find(function (e) { return e.nombre === edName; });
     if (!ed) return;
     SIMCRA.ui.openModal({
-      title: '🚨 Fugas activas en ' + ed.nombre,
+      title: 'Fugas Activas · ' + ed.nombre,
       bodyHtml: ed.fugasActivas.map(function (f) {
         return (
           '<div class="alert-item danger">' +
@@ -380,7 +484,7 @@
         );
       }).join(''),
       footerHtml:
-        '<a href="fugas.html" class="btn btn-danger">Ir a seguimiento de fugas</a>' +
+        '<a href="fugas.html#activos" class="btn btn-danger">Atender fugas</a>' +
         '<button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>'
     });
   }
@@ -390,7 +494,7 @@
     state.simActive = !state.simActive;
     if (state.simActive) {
       btn.classList.add('active');
-      btn.textContent = '🟢 Sensores en Vivo (Detener)';
+      btn.textContent = 'Detener Sensores';
       const tick = function () {
         (state.snapshot.cisternas || []).forEach(function (c) {
           const cur = state.simOffsets[c.id_cisterna] || 0;
@@ -401,10 +505,10 @@
       };
       tick();
       state.simTimer = setInterval(tick, 2200);
-      SIMCRA.ui.toast('Simulación de sensores de nivel y flujo (Etapa 2) activada.', 'info');
+      SIMCRA.ui.toast('Simulación de sensores IoT (Etapa 2) activada.', 'info');
     } else {
       btn.classList.remove('active');
-      btn.textContent = '📡 Simular Sensores (Etapa 2)';
+      btn.textContent = 'Simular Sensores';
       clearInterval(state.simTimer);
       state.simTimer = null;
       state.simOffsets = {};
@@ -417,7 +521,7 @@
     const ctx = await SIMCRA.layout.mount({
       pageKey: 'dashboard',
       title: 'Dashboard de Monitoreo',
-      subtitle: 'Mapa hidráulico en vivo, indicadores de consumo y control de agua escolar'
+      subtitle: 'Panel principal con secciones separadas: Mapa Hidráulico, Indicadores, Gráficas, Fugas Activas, Metas y Arquitectura.'
     });
     if (!ctx) return;
 
@@ -464,7 +568,16 @@
       if (tinaco) inspectDeposit(tinaco.getAttribute('data-inspect-dep'));
     });
 
+    state.tabs = SIMCRA.ui.initTabs('dashTabs', {
+      defaultTab: 'mapa',
+      onChange: function (tabId) {
+        if (tabId === 'graficas') renderCharts();
+      }
+    });
+
     renderDashboard();
-    window.addEventListener('resize', renderDashboard);
+    window.addEventListener('resize', function () {
+      if (state.tabs && state.tabs.getActive() === 'graficas') renderCharts();
+    });
   });
 })();

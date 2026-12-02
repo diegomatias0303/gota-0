@@ -19,7 +19,7 @@
       const umbralLitros = Math.round(consumoEsperado * (1 + umbralPct / 100));
 
       // 1. Alertas RF-12: Nivel bajo en cisternas activas
-      const cisternStates = SIMCRA.metrics.getLatestCisternLevels(snapshot.cisternas, snapshot.lecturas);
+      const cisternStates = SIMCRA.metrics.getLatestCisternLevels(snapshot.cisternas, snapshot.lecturas, settings);
       cisternStates.forEach(function (c) {
         if (c.estado !== 'Activa' || c.nivel === null) return;
         if (c.nivel <= critico) {
@@ -27,18 +27,20 @@
             id: 'cisterna-crit-' + c.id_cisterna,
             tipo: 'RF-12 · Nivel Crítico',
             severity: 'danger',
+            shortMetric: c.nivel + '% ' + c.nombre.replace(/\s*\(.*\)/, ''),
             titulo: 'Nivel crítico en ' + c.nombre + ' (' + c.nivel + '%)',
             descripcion: 'Quedan aproximadamente ' + SIMCRA.ui.fmtLiters(c.litrosDisponibles) + ' de ' + SIMCRA.ui.fmtLiters(c.capacidad) + '. Se recomienda solicitar pipa de inmediato.',
-            link: 'cisternas.html'
+            link: 'cisternas.html#cisternas'
           });
         } else if (c.nivel <= preventivo) {
           alerts.push({
             id: 'cisterna-prev-' + c.id_cisterna,
             tipo: 'RF-12 · Nivel Preventivo',
             severity: 'warning',
+            shortMetric: c.nivel + '% ' + c.nombre.replace(/\s*\(.*\)/, ''),
             titulo: 'Nivel bajo preventivo en ' + c.nombre + ' (' + c.nivel + '%)',
             descripcion: 'Disponibilidad actual: ' + SIMCRA.ui.fmtLiters(c.litrosDisponibles) + '. Programar monitoreo y posible abastecimiento.',
-            link: 'cisternas.html'
+            link: 'cisternas.html#cisternas'
           });
         }
       });
@@ -57,9 +59,10 @@
             id: 'consumo-alto-' + item.id_consumo,
             tipo: 'RF-13 · Consumo Anormal',
             severity: 'danger',
+            shortMetric: '+' + excesoPct + '% (' + SIMCRA.ui.fmtLiters(litros) + ')',
             titulo: 'Consumo anormalmente alto el ' + SIMCRA.ui.fmtDate(item.fecha),
             descripcion: 'Se registraron ' + SIMCRA.ui.fmtLiters(litros) + ' (+' + excesoPct + '% sobre el esperado de ' + SIMCRA.ui.fmtLiters(consumoEsperado) + '). Revisar posibles fugas.',
-            link: 'consumo.html'
+            link: 'consumo.html#historico'
           });
         }
       });
@@ -74,9 +77,10 @@
           id: 'fuga-alta-' + f.id_fuga,
           tipo: 'Fuga Prioridad Alta',
           severity: 'warning',
+          shortMetric: f.folio + ' (ALTA)',
           titulo: f.folio + ' · ' + f.ubicacion + ' (' + f.estado + ')',
           descripcion: f.descripcion,
-          link: 'fugas.html'
+          link: 'fugas.html#activos'
         });
       });
 

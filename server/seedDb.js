@@ -35,10 +35,17 @@ function verifyPassword(plainPassword, storedHash) {
   return false;
 }
 
-async function seedDatabase(pool) {
+async function seedDatabase(pool, options) {
+  const opts = options || {};
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+
+    if (opts.truncateFirst) {
+      await client.query(
+        'TRUNCATE TABLE mantenimiento, fuga, pipa, consumo, lectura, cisterna, meta, bitacora, usuario RESTART IDENTITY CASCADE'
+      );
+    }
 
     // 1. Configuración institucional
     const settings = [

@@ -9,8 +9,22 @@
   <script>
     (function () {
       try {
-        var session = localStorage.getItem('simcra_cbtis166_session_v1');
-        window.location.replace(session ? 'html/dashboard.html' : 'html/login.html');
+        var raw = localStorage.getItem('simcra_cbtis166_session_v1');
+        if (!raw) {
+          window.location.replace('html/login.html');
+          return;
+        }
+        var user = JSON.parse(raw);
+        var homes = {
+          administrador: 'html/dashboard.html',
+          direccion: 'html/dashboard.html',
+          administracion: 'html/pipas.html',
+          mantenimiento: 'html/cisternas.html',
+          docente: 'html/dashboard.html',
+          alumno: 'html/fugas.html',
+          ambiental: 'html/metas-reportes.html'
+        };
+        window.location.replace((user && homes[user.rol]) || 'html/login.html');
       } catch (e) {
         window.location.replace('html/login.html');
       }

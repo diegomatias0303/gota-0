@@ -1,5 +1,5 @@
 # ==========================================================================
-# SIMCRA - Blueprint de Despliegue en Render (Web Service + PostgreSQL)
+# Gota-0 (SIMCRA) - Blueprint de Despliegue en Render (Web Service + PostgreSQL)
 # Uso: En Render -> New + -> Blueprint -> Selecciona tu repositorio GitHub
 # ==========================================================================
 
@@ -14,12 +14,16 @@ services:
     name: simcra-cbtis166
     runtime: node
     plan: free
-    buildCommand: npm install
+    buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: TZ
+        value: America/Mexico_City
+      - key: SESSION_SECRET
+        generateValue: true
       - key: DATABASE_URL
         fromDatabase:
           name: simcra-db

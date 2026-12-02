@@ -14,7 +14,7 @@
     PLANTEL_FULL: 'Centro de Bachillerato Tecnológico Industrial y de Servicios número 166',
     MODULO: 'Construye Aplicaciones WEB',
     DOCENTE: 'Martha Cabrera Vázquez',
-    VERSION: '1.0.0',
+    VERSION: '2.0.0',
 
     /**
      * Modo de persistencia (detectado automáticamente mediante js/runtime-env.js):

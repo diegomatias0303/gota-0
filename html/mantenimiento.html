@@ -3,102 +3,123 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acciones de Mantenimiento · Gota-0 CBTis 166</title>
+  <title>Mantenimiento · Gota-0 CBTis 166</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo-simcra.svg">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
 </head>
-<body>
-  <div class="app-shell">
-    <div id="appSidebar"></div>
-    <div class="app-main">
-      <div id="appTopbar"></div>
+<body class="xp-desktop">
+  <div class="xp-window-frame">
+    <div id="appTopbar"></div>
 
-      <main class="page-content">
-        <div class="page-header">
-          <div>
-            <h1>Registro de Acciones de Mantenimiento</h1>
-            <p>Seguimiento de reparaciones preventivas y correctivas vinculadas a fugas, costos de refacciones y responsables (RF-19, HU-17).</p>
-          </div>
-        </div>
+    <div class="xp-window-body">
+      <div id="appSidebar"></div>
 
-        <section class="grid grid-kpi mb-3" id="mantKpiGrid"></section>
-
-        <section class="grid grid-split-form">
-          <div class="card" id="cardMantForm">
-            <div class="card-header">
-              <h2 class="card-title">🔧 Nueva Acción de Mantenimiento</h2>
-            </div>
-            <div class="card-body">
-              <form id="mantForm">
-                <div class="form-group">
-                  <label class="form-label" for="mantFuga">Fuga asociada (opcional)</label>
-                  <select id="mantFuga" class="form-control"></select>
-                </div>
-                <div class="form-grid mb-2">
-                  <div class="form-group">
-                    <label class="form-label" for="mantFecha">Fecha <span class="req">*</span></label>
-                    <input type="date" id="mantFecha" class="form-control" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="mantCosto">Costo de refacciones (MXN)</label>
-                    <input type="number" id="mantCosto" class="form-control" min="0" step="10" value="0">
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="mantActividad">Actividad realizada <span class="req">*</span></label>
-                  <input type="text" id="mantActividad" class="form-control" placeholder="Ej. Cambio de empaque y válvula de paso" required>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="mantResponsable">Responsable <span class="req">*</span></label>
-                  <input type="text" id="mantResponsable" class="form-control" required>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="mantObs">Observaciones / Impacto estimado</label>
-                  <textarea id="mantObs" class="form-control" placeholder="Ej. Fuga eliminada al 100%, se instaló aireador ahorrador."></textarea>
-                </div>
-                <div class="form-group">
-                  <label class="flex items-center gap-1 small" style="cursor:pointer;">
-                    <input type="checkbox" id="mantCerrarFuga" checked>
-                    <span>Marcar automáticamente la fuga asociada como <strong>Atendida</strong></span>
-                  </label>
-                </div>
-                <button type="submit" class="btn btn-eco btn-block mt-1">Guardar acción de mantenimiento</button>
-              </form>
+      <div class="app-main">
+        <main class="page-content">
+          <div class="page-header">
+            <div>
+              <h1>Mantenimiento Hidráulico</h1>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">🗂️ Historial de Reparaciones y Preventivos</h2>
+          <div class="xp-tabs-shell" id="mantTabs">
+            <div class="xp-tabs-bar no-print" role="tablist" aria-label="Secciones de Mantenimiento">
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="resumen" data-xp-label="Resumen Operativo">
+                Resumen (%)
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" id="tabBtnRegistrarMant" data-xp-tab="registrar" data-xp-label="Nueva Acción">
+                + Nueva Acción
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="historial" data-xp-label="Historial de Mantenimiento">
+                Historial <span class="xp-tab-badge" id="tabBadgeMant">0</span>
+              </button>
             </div>
-            <div class="card-body compact">
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Fecha</th>
-                      <th>Fuga Asociada</th>
-                      <th>Actividad</th>
-                      <th>Responsable</th>
-                      <th class="text-right">Costo</th>
-                      <th>Observaciones</th>
-                      <th class="no-print">Acción</th>
-                    </tr>
-                  </thead>
-                  <tbody id="mantTableBody"></tbody>
-                </table>
+
+            <!-- SECCIÓN 1: RESUMEN (SOLO DATOS / %) -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="resumen">
+              <fieldset class="xp-groupbox mb-0">
+                <legend>Indicadores de Mantenimiento · Clic para Abrir</legend>
+                <div class="grid grid-kpi" id="mantKpiGrid"></div>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 2: FORMULARIO -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="registrar">
+              <fieldset class="xp-groupbox xp-form-container mb-0" id="cardMantForm">
+                <legend>Registrar Acción de Mantenimiento (RF-19)</legend>
+                <form id="mantForm">
+                  <div class="form-group">
+                    <label class="form-label" for="mantFuga">Fuga asociada (opcional)</label>
+                    <select id="mantFuga" class="form-control"></select>
+                  </div>
+                  <div class="form-grid mb-2">
+                    <div class="form-group">
+                      <label class="form-label" for="mantFecha">Fecha <span class="req">*</span></label>
+                      <input type="date" id="mantFecha" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="mantCosto">Costo (MXN)</label>
+                      <input type="number" id="mantCosto" class="form-control" min="0" step="10" value="0">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="mantActividad">Actividad realizada <span class="req">*</span></label>
+                    <input type="text" id="mantActividad" class="form-control" placeholder="Ej. Cambio de empaque y válvula" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="mantResponsable">Responsable <span class="req">*</span></label>
+                    <input type="text" id="mantResponsable" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="mantObs">Observaciones</label>
+                    <textarea id="mantObs" class="form-control" placeholder="Resultado de la reparación"></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="flex items-center gap-1 small" style="cursor:pointer;">
+                      <input type="checkbox" id="mantCerrarFuga" checked>
+                      <span>Marcar fuga asociada como <strong>Atendida</strong></span>
+                    </label>
+                  </div>
+                  <button type="submit" class="btn btn-eco btn-block mt-1">Guardar Acción</button>
+                </form>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 3: HISTORIAL SEPARADO -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="historial">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Historial de Reparaciones</h2>
+                </div>
+                <div class="card-body compact">
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Fecha</th>
+                          <th>Fuga / Tipo</th>
+                          <th class="text-right">Costo</th>
+                          <th class="no-print">Detalle</th>
+                        </tr>
+                      </thead>
+                      <tbody id="mantTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
-            </div>
+            </section>
           </div>
-        </section>
-      </main>
-
-      <div id="appFooter"></div>
+        </main>
+      </div>
     </div>
+
+    <div id="appStatusbar"></div>
   </div>
+
+  <div id="appFooter"></div>
 
   <script src="../js/runtime-env.js"></script>
   <script src="../js/config.js"></script>

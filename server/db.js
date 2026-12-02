@@ -24,7 +24,10 @@ const pool = new Pool(
   connectionString
     ? {
         connectionString,
-        ssl: shouldUseSsl(connectionString) ? { rejectUnauthorized: false } : false
+        ssl: shouldUseSsl(connectionString) ? { rejectUnauthorized: false } : false,
+        max: Number(process.env.PGPOOL_MAX || 10),
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 15000
       }
     : {
         host: process.env.PGHOST || 'localhost',
@@ -32,9 +35,17 @@ const pool = new Pool(
         database: process.env.PGDATABASE || 'simcra_cbtis166',
         user: process.env.PGUSER || 'postgres',
         password: process.env.PGPASSWORD || '',
-        ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : false
+        ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : false,
+        max: Number(process.env.PGPOOL_MAX || 10),
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 15000
       }
 );
+
+// Evitar caída del proceso Node.js si Render o la red cierran una conexión inactiva
+pool.on('error', (err) => {
+  console.error('[Gota-0 PG Pool Error]', err && err.message ? err.message : err);
+});
 
 async function query(text, params) {
   return pool.query(text, params);
@@ -62,10 +73,7 @@ async function initDatabase(seedFn) {
   const { rows: oldCisRows } = await pool.query("SELECT COUNT(*)::int AS total FROM cisterna WHERE nombre = 'Cisterna Talleres'");
   if (tinacoRows[0].total === 0 && oldCisRows[0].total > 0 && typeof seedFn === 'function') {
     console.log('[Gota-0] Actualizando BD demo anterior a 2 cisternas (50k/35k) + 8 tinacos (1,200 L)...');
-    await pool.query(
-      'TRUNCATE TABLE mantenimiento, fuga, pipa, consumo, lectura, cisterna, meta, bitacora, usuario RESTART IDENTITY CASCADE'
-    );
-    await seedFn(pool);
+    await seedFn(pool, { truncateFirst: true });
   }
 }
 

@@ -1,6 +1,6 @@
 /* ==========================================================================
    Gota-0 - Controlador de Cisternas (50k/35k) y Tinacos (8 x 1,200 L)
-   RF-03, RF-04, RF-12, HU-02
+   Secciones Separadas + Vista Porcentaje Primero (Clic = Detalle completo)
    ========================================================================== */
 
 (function () {
@@ -8,7 +8,6 @@
 
   let snapshot = null;
   let currentUser = null;
-  let activeTab = 'todos';
 
   function updateLitrosPreview() {
     const cisId = Number(document.getElementById('lectCisterna').value);
@@ -18,130 +17,189 @@
     document.getElementById('lectNivelLabel').textContent = pct + '%';
     if (cis) {
       const litros = Math.round((Number(cis.capacidad) * pct) / 100);
-      preview.textContent = 'Equivalente estimado: ' + SIMCRA.ui.fmtLiters(litros) + ' de ' + SIMCRA.ui.fmtLiters(cis.capacidad);
+      preview.textContent = SIMCRA.ui.fmtLiters(litros) + ' / ' + SIMCRA.ui.fmtLiters(cis.capacidad);
     } else {
-      preview.textContent = 'Equivalente estimado: —';
+      preview.textContent = '—';
     }
   }
 
-  function applyTabVisibility() {
-    const secCis = document.getElementById('sectionCisternas');
-    const secTin = document.getElementById('sectionTinacos');
-    secCis.classList.toggle('hidden', activeTab === 'Tinaco');
-    secTin.classList.toggle('hidden', activeTab === 'Cisterna');
+  function openDepositDetail(dep) {
+    const canManage = SIMCRA.auth.can('manageCisterns');
+    const pct = dep.nivel !== null ? dep.nivel : 0;
+    const toggleBtn = canManage
+      ? '<button type="button" class="btn btn-primary" id="modalToggleDepState">Cambiar estado (' + SIMCRA.ui.esc(dep.estado) + ')</button>'
+      : '';
+
+    SIMCRA.ui.openModal({
+      title: (dep.tipo || 'Cisterna') + ' · ' + dep.nombre,
+      bodyHtml: SIMCRA.ui.buildDetailBody(
+        [
+          { k: 'Nivel actual', v: dep.nivel !== null ? pct + '% (' + dep.statusLabel + ')' : 'Sin lecturas' },
+          { k: 'Volumen disponible', v: SIMCRA.ui.fmtLiters(dep.litrosDisponibles) + ' / ' + SIMCRA.ui.fmtLiters(dep.capacidad) },
+          { k: 'Tipo / Edificio', v: (dep.tipo || 'Cisterna') + ' · ' + (dep.edificio || 'General') },
+          { k: 'Estado operativo', v: dep.estado || 'Activa' },
+          { k: 'Última lectura', v: SIMCRA.ui.fmtDateTime(dep.ultimaFecha) },
+          { k: 'Registró', v: dep.ultimoUsuario || '—' }
+        ],
+        'Ubicación exacta: ' + dep.ubicacion
+      ),
+      footerHtml: toggleBtn + '<button type="button" class="btn btn-outline" id="simcraModalOk">Cerrar</button>'
+    });
+
+    const btn = document.getElementById('modalToggleDepState');
+    if (btn) {
+      btn.addEventListener('click', async function () {
+        try {
+          const nextEstado = dep.estado === 'Activa' ? 'Mantenimiento' : (dep.estado === 'Mantenimiento' ? 'Inactiva' : 'Activa');
+          await SIMCRA.repo.update('cisternas', dep.id_cisterna, { estado: nextEstado }, {
+            modulo: 'Cisternas y Tinacos',
+            detalle: dep.nombre + ' cambió de estado a ' + nextEstado + '.'
+          });
+          SIMCRA.ui.closeModal();
+          await refresh();
+          SIMCRA.ui.toast('Estado de ' + dep.nombre + ' actualizado a ' + nextEstado + '.', 'info');
+        } catch (err) {
+          SIMCRA.ui.toast(err.message, 'error');
+        }
+      });
+    }
   }
 
-  async function refresh() {
-    snapshot = await SIMCRA.repo.getAllSnapshot();
+  async function refresh(preloadedSnapshot) {
+    snapshot = preloadedSnapshot || (await SIMCRA.repo.getAllSnapshot());
     const hydro = SIMCRA.metrics.getHydraulicSummary(snapshot);
-    const canManage = SIMCRA.auth.can('manageCisterns');
     const enAlerta = hydro.all.filter(function (d) { return d.statusClass === 'critical' || d.statusClass === 'low'; }).length;
 
-    // 1. KPIs de almacenamiento
-    document.getElementById('storageKpiGrid').innerHTML =
-      '<article class="kpi-card navy">' +
-      '  <div class="kpi-top"><span class="kpi-label">Capacidad Total Plantel</span><span class="kpi-icon">🏫</span></div>' +
-      '  <div class="kpi-value">' + SIMCRA.ui.fmtLiters(hydro.capTotal) + '</div>' +
-      '  <div class="kpi-foot">' + hydro.cisternas.length + ' cisternas + ' + hydro.tinacos.length + ' tinacos (' + hydro.pctTotal + '% lleno)</div>' +
-      '</article>' +
-      '<article class="kpi-card">' +
-      '  <div class="kpi-top"><span class="kpi-label">Cisternas (50k + 35k)</span><span class="kpi-icon">💧</span></div>' +
-      '  <div class="kpi-value">' + SIMCRA.ui.fmtLiters(hydro.dispCisternas) + '</div>' +
-      '  <div class="kpi-foot">De ' + SIMCRA.ui.fmtLiters(hydro.capCisternas) + ' instalados</div>' +
-      '</article>' +
-      '<article class="kpi-card eco">' +
-      '  <div class="kpi-top"><span class="kpi-label">8 Tinacos en 4 Edificios</span><span class="kpi-icon">🛢️</span></div>' +
-      '  <div class="kpi-value">' + SIMCRA.ui.fmtLiters(hydro.dispTinacos) + '</div>' +
-      '  <div class="kpi-foot">De ' + SIMCRA.ui.fmtLiters(hydro.capTinacos) + ' (1,200 L c/u)</div>' +
-      '</article>' +
-      '<article class="kpi-card ' + (enAlerta > 0 ? 'danger' : 'eco') + '">' +
-      '  <div class="kpi-top"><span class="kpi-label">Depósitos en Alerta</span><span class="kpi-icon">⚠️</span></div>' +
-      '  <div class="kpi-value">' + enAlerta + '</div>' +
-      '  <div class="kpi-foot">Umbral crítico ≤ ' + snapshot.settings.alerta_nivel_critico + '% · Preventivo ≤ ' + snapshot.settings.alerta_nivel_preventivo + '%</div>' +
-      '</article>';
+    document.getElementById('tabBadgeCisternas').textContent = String(hydro.cisternas.length);
+    document.getElementById('tabBadgeTinacos').textContent = String(hydro.tinacos.length);
+    const badgeLect = document.getElementById('tabBadgeLecturas');
+    if (badgeLect) badgeLect.textContent = String((snapshot.lecturas || []).length);
 
-    document.getElementById('badgeCapCisternas').textContent =
-      hydro.cisternas.length + ' cisternas · ' + SIMCRA.ui.fmtLiters(hydro.capCisternas);
-    document.getElementById('badgeCapTinacos').textContent =
-      hydro.tinacos.length + ' tinacos · ' + SIMCRA.ui.fmtLiters(hydro.capTinacos);
+    // 1. Resumen (SOLO DATOS / %)
+    const cisPct = hydro.capCisternas > 0 ? Math.round((hydro.dispCisternas / hydro.capCisternas) * 100) : 0;
+    const tinPct = hydro.capTinacos > 0 ? Math.round((hydro.dispTinacos / hydro.capTinacos) * 100) : 0;
 
-    // 2. Tarjetas de Cisternas (50,000 L y 35,000 L)
+    document.getElementById('storageKpiGrid').innerHTML = [
+      SIMCRA.ui.renderDataTile({
+        key: 'cis_kpi_total',
+        tone: 'navy',
+        label: 'Nivel Global',
+        value: hydro.pctTotal + '%',
+        progressPct: hydro.pctTotal,
+        modalTitle: 'Capacidad Total del Plantel',
+        kv: [
+          { k: 'Disponible', v: SIMCRA.ui.fmtLiters(hydro.dispTotal) },
+          { k: 'Capacidad instalada', v: SIMCRA.ui.fmtLiters(hydro.capTotal) },
+          { k: 'Cisternas', v: String(hydro.cisternas.length) },
+          { k: 'Tinacos', v: String(hydro.tinacos.length) }
+        ],
+        description: 'Resumen consolidado de toda la red de almacenamiento hidráulico del CBTis No. 166.'
+      }),
+      SIMCRA.ui.renderDataTile({
+        key: 'cis_kpi_cisternas',
+        label: 'Cisternas',
+        value: cisPct + '%',
+        progressPct: cisPct,
+        modalTitle: 'Almacenamiento en Cisternas Subterráneas',
+        kv: [
+          { k: 'Porcentaje', v: cisPct + '%' },
+          { k: 'Disponible', v: SIMCRA.ui.fmtLiters(hydro.dispCisternas) },
+          { k: 'Capacidad', v: SIMCRA.ui.fmtLiters(hydro.capCisternas) },
+          { k: 'Unidades', v: String(hydro.cisternas.length) }
+        ],
+        description: 'Cisterna Principal (50,000 L) y Cisterna Secundaria (35,000 L).'
+      }),
+      SIMCRA.ui.renderDataTile({
+        key: 'cis_kpi_tinacos',
+        tone: 'eco',
+        label: 'Tinacos',
+        value: tinPct + '%',
+        progressPct: tinPct,
+        modalTitle: 'Almacenamiento en Tinacos de Azotea',
+        kv: [
+          { k: 'Porcentaje', v: tinPct + '%' },
+          { k: 'Disponible', v: SIMCRA.ui.fmtLiters(hydro.dispTinacos) },
+          { k: 'Capacidad', v: SIMCRA.ui.fmtLiters(hydro.capTinacos) },
+          { k: 'Unidades', v: String(hydro.tinacos.length) }
+        ],
+        description: '8 tinacos de 1,200 L distribuidos en pares sobre los Edificios A, B, C y D.'
+      }),
+      SIMCRA.ui.renderDataTile({
+        key: 'cis_kpi_alerts',
+        tone: enAlerta > 0 ? 'danger' : 'eco',
+        label: 'En Alerta',
+        value: String(enAlerta),
+        modalTitle: 'Depósitos en Nivel Crítico o Preventivo (RF-12)',
+        kv: [
+          { k: 'Depósitos en alerta', v: String(enAlerta) },
+          { k: 'Umbral crítico', v: '≤ ' + snapshot.settings.alerta_nivel_critico + '%' },
+          { k: 'Umbral preventivo', v: '≤ ' + snapshot.settings.alerta_nivel_preventivo + '%' },
+          { k: 'Total monitoreados', v: String(hydro.all.length) }
+        ],
+        description: 'Cantidad de depósitos por debajo de los umbrales institucionales configurados.'
+      })
+    ].join('');
+
+    document.getElementById('badgeCapCisternas').textContent = SIMCRA.ui.fmtLiters(hydro.capCisternas);
+    document.getElementById('badgeCapTinacos').textContent = SIMCRA.ui.fmtLiters(hydro.capTinacos);
+
+    // 2. Cisternas (SOLO % + TANQUE + NOMBRE; CLIC = DETALLE COMPLETO)
     document.getElementById('cisternCardsGrid').innerHTML = hydro.cisternas.map(function (c) {
       const pct = c.nivel !== null ? c.nivel : 0;
       const badgeClass = c.statusClass === 'critical' ? 'badge-danger' : (c.statusClass === 'low' ? 'badge-warning' : 'badge-eco');
-      const toggleBtn = canManage
-        ? '<button type="button" class="btn btn-outline btn-sm mt-1" data-toggle-cis="' + c.id_cisterna + '">Estado: ' + SIMCRA.ui.esc(c.estado) + '</button>'
-        : '';
-
       return (
-        '<div class="cistern-card">' +
+        '<button type="button" class="cistern-card" data-open-dep="' + c.id_cisterna + '">' +
         '  <div class="cistern-tank">' +
         '    <div class="cistern-fill ' + c.statusClass + '" style="height:' + pct + '%;"></div>' +
         '    <div class="cistern-pct">' + (c.nivel !== null ? pct + '%' : 'N/D') + '</div>' +
         '  </div>' +
-        '  <div class="cistern-info">' +
-        '    <div class="flex items-center justify-between gap-1 flex-wrap">' +
-        '      <h3>' + SIMCRA.ui.esc(c.nombre) + '</h3>' +
-        '      <span class="badge ' + badgeClass + '">' + SIMCRA.ui.esc(c.statusLabel) + '</span>' +
-        '    </div>' +
-        '    <div class="cistern-meta">' + SIMCRA.ui.esc(c.ubicacion) + '</div>' +
-        '    <div class="fw-700 tabular-nums">' + SIMCRA.ui.fmtLiters(c.litrosDisponibles) + ' / ' + SIMCRA.ui.fmtLiters(c.capacidad) + '</div>' +
-        '    <div class="xs text-muted mt-1">Última lectura: ' + SIMCRA.ui.fmtDateTime(c.ultimaFecha) + '</div>' +
-             toggleBtn +
-        '  </div>' +
-        '</div>'
+        '  <div class="cistern-short-name">' + SIMCRA.ui.esc(c.nombre) + '</div>' +
+        '  <span class="badge ' + badgeClass + '">' + SIMCRA.ui.esc(c.statusLabel) + '</span>' +
+        '  <span class="xs fw-700 text-primary-color">▸ Abrir detalle</span>' +
+        '</button>'
       );
     }).join('');
 
-    // 3. Tarjetas de los 8 Tinacos agrupados por los 4 Edificios
+    // 3. Tinacos por Edificio (SOLO % + CÓDIGO; CLIC = DETALLE COMPLETO)
     document.getElementById('tinacosByBuildingGrid').innerHTML = hydro.edificios.map(function (ed) {
       const tCards = ed.tinacos.map(function (t) {
         const pct = t.nivel !== null ? t.nivel : 0;
-        const badgeClass = t.statusClass === 'critical' ? 'badge-danger' : (t.statusClass === 'low' ? 'badge-warning' : 'badge-eco');
+        const shortName = String(t.nombre || '').replace(/^Tinaco\s+/i, '');
         return (
-          '<div class="cistern-card" style="padding:.8rem;gap:.75rem;">' +
-          '  <div class="cistern-tank" style="width:56px;height:78px;">' +
-          '    <div class="cistern-fill ' + t.statusClass + '" style="height:' + pct + '%;"></div>' +
-          '    <div class="cistern-pct" style="font-size:.82rem;">' + pct + '%</div>' +
+          '<button type="button" class="tinaco-unit" data-open-dep="' + t.id_cisterna + '">' +
+          '  <div class="tinaco-cylinder">' +
+          '    <div class="tinaco-fill ' + t.statusClass + '" style="height:' + pct + '%;"></div>' +
+          '    <div class="tinaco-pct">' + pct + '%</div>' +
           '  </div>' +
-          '  <div class="cistern-info">' +
-          '    <div class="flex items-center justify-between gap-1 flex-wrap">' +
-          '      <strong class="small">' + SIMCRA.ui.esc(t.nombre) + '</strong>' +
-          '      <span class="badge ' + badgeClass + '">' + SIMCRA.ui.esc(t.statusLabel) + '</span>' +
-          '    </div>' +
-          '    <div class="xs text-muted mt-1">' + SIMCRA.ui.esc(t.ubicacion) + '</div>' +
-          '    <div class="small fw-700 tabular-nums mt-1">' + SIMCRA.ui.fmtLiters(t.litrosDisponibles) + ' / ' + SIMCRA.ui.fmtLiters(t.capacidad) + '</div>' +
-          '  </div>' +
-          '</div>'
+          '  <div class="tinaco-name">' + SIMCRA.ui.esc(shortName) + '</div>' +
+          '</button>'
         );
       }).join('');
 
       return (
-        '<div class="tip-card" style="background:var(--bg-surface);">' +
-        '  <div class="flex items-center justify-between gap-1 mb-1">' +
-        '    <h3 class="mb-0">🏫 ' + SIMCRA.ui.esc(ed.nombre) + '</h3>' +
-        '    <span class="badge badge-primary">' + SIMCRA.ui.fmtLiters(ed.disponible) + ' / ' + SIMCRA.ui.fmtLiters(ed.capacidad) + ' (' + ed.porcentaje + '%)</span>' +
+        '<article class="building-card">' +
+        '  <div class="building-head">' +
+        '    <span class="building-name">' + SIMCRA.ui.esc(ed.nombre) + '</span>' +
+        '    <span class="badge badge-primary">' + ed.porcentaje + '%</span>' +
         '  </div>' +
-        '  <div class="xs text-muted mb-1">Abastecido por: <strong>' + SIMCRA.ui.esc(ed.cisternaOrigen) + '</strong></div>' +
-        '  <div class="grid grid-2" style="gap:.65rem;">' + tCards + '</div>' +
-        '</div>'
+        '  <div class="tinacos-pair">' + (tCards || '<div class="xs text-muted">—</div>') + '</div>' +
+        '</article>'
       );
     }).join('');
 
-    // 4. Poblar selects de depósitos
+    // 4. Selects
     const lectSelect = document.getElementById('lectCisterna');
     const filterSelect = document.getElementById('filterLectCisterna');
     const prevFilter = filterSelect.value;
 
     const optsHtml = (snapshot.cisternas || []).map(function (c) {
       const prefix = (c.tipo === 'Tinaco' ? '[' + (c.edificio || 'Tinaco') + '] ' : '[Cisterna] ');
-      return '<option value="' + c.id_cisterna + '">' + SIMCRA.ui.esc(prefix + c.nombre) + ' (' + SIMCRA.ui.fmtLiters(c.capacidad) + ')</option>';
+      return '<option value="' + c.id_cisterna + '">' + SIMCRA.ui.esc(prefix + c.nombre) + '</option>';
     }).join('');
     lectSelect.innerHTML = optsHtml;
     filterSelect.innerHTML = '<option value="">Todos los depósitos</option>' + optsHtml;
     filterSelect.value = prevFilter;
 
-    applyTabVisibility();
     updateLitrosPreview();
     renderReadingsTable();
   }
@@ -157,7 +215,7 @@
 
     const tbody = document.getElementById('readingsTableBody');
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No hay lecturas registradas.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No hay lecturas registradas.</td></tr>';
       return;
     }
 
@@ -169,16 +227,30 @@
       const cap = cis ? Number(cis.capacidad) : 0;
       const vol = Math.round((cap * Number(l.nivel)) / 100);
       const badge = Number(l.nivel) <= crit ? 'badge-danger' : (Number(l.nivel) <= prev ? 'badge-warning' : 'badge-eco');
+      const key = 'lect_row_' + l.id_lectura;
+
+      SIMCRA.ui.registerDetail(key, {
+        title: 'Lectura #' + l.id_lectura + ' · ' + (cis ? cis.nombre : 'Depósito'),
+        bodyHtml: SIMCRA.ui.buildDetailBody(
+          [
+            { k: 'Depósito', v: cis ? cis.nombre : '#' + l.id_cisterna },
+            { k: 'Tipo / Edificio', v: cis ? ((cis.tipo || 'Cisterna') + ' · ' + (cis.edificio || 'General')) : '—' },
+            { k: 'Fecha y hora', v: SIMCRA.ui.fmtDateTime(l.fecha) },
+            { k: 'Nivel medido', v: l.nivel + '%' },
+            { k: 'Volumen estimado', v: SIMCRA.ui.fmtLiters(vol) },
+            { k: 'Registró', v: l.usuario || '—' }
+          ],
+          l.observaciones || 'Sin observaciones adicionales registradas.'
+        )
+      });
 
       return (
-        '<tr>' +
-        '  <td class="tabular-nums">' + SIMCRA.ui.fmtDateTime(l.fecha) + '</td>' +
-        '  <td class="fw-600">' + SIMCRA.ui.esc(cis ? cis.nombre : 'Depósito #' + l.id_cisterna) + '</td>' +
-        '  <td class="small text-secondary">' + SIMCRA.ui.esc(cis ? ((cis.tipo || 'Cisterna') + ' · ' + (cis.edificio || 'General')) : '—') + '</td>' +
+        '<tr class="clickable-row" data-detail-key="' + key + '">' +
+        '  <td class="font-mono">' + SIMCRA.ui.fmtDateTime(l.fecha) + '</td>' +
+        '  <td class="fw-700">' + SIMCRA.ui.esc(cis ? cis.nombre : '#' + l.id_cisterna) + '</td>' +
         '  <td><span class="badge ' + badge + '">' + SIMCRA.ui.esc(l.nivel) + '%</span></td>' +
-        '  <td class="tabular-nums">' + SIMCRA.ui.fmtLiters(vol) + '</td>' +
-        '  <td>' + SIMCRA.ui.esc(l.usuario) + '</td>' +
-        '  <td class="text-secondary small">' + SIMCRA.ui.esc(l.observaciones || '—') + '</td>' +
+        '  <td class="text-right font-mono">' + SIMCRA.ui.fmtLiters(vol) + '</td>' +
+        '  <td class="no-print"><button type="button" class="btn btn-outline btn-sm" data-detail-key="' + key + '">Abrir</button></td>' +
         '</tr>'
       );
     }).join('');
@@ -188,7 +260,7 @@
     const ctx = await SIMCRA.layout.mount({
       pageKey: 'cisternas',
       title: 'Cisternas y Tinacos',
-      subtitle: '2 cisternas (50,000 L y 35,000 L) y 8 tinacos de 1,200 L en 4 edificios'
+      subtitle: 'Secciones separadas para resumen, cisternas, tinacos, captura de lecturas, alta de depósitos e historial.'
     });
     if (!ctx) return;
 
@@ -196,33 +268,18 @@
     snapshot = ctx.snapshot;
 
     if (!SIMCRA.auth.can('recordReadings')) {
-      document.getElementById('cardReadingForm').classList.add('hidden');
+      document.getElementById('tabBtnLectura').classList.add('hidden');
     }
     if (!SIMCRA.auth.can('manageCisterns')) {
-      document.getElementById('cardCisternForm').classList.add('hidden');
+      document.getElementById('tabBtnNuevoDep').classList.add('hidden');
     }
-    if (!SIMCRA.auth.can('recordReadings') && !SIMCRA.auth.can('manageCisterns')) {
-      document.getElementById('cisternFormsSection').classList.add('hidden');
-    }
+
+    SIMCRA.ui.initTabs('cisternasTabs', { defaultTab: 'resumen' });
 
     document.getElementById('lectFecha').value = SIMCRA.ui.nowDateTimeISO();
-
-    document.getElementById('depositFilterTabs').addEventListener('click', function (ev) {
-      const btn = ev.target.closest('[data-dep-tab]');
-      if (!btn) return;
-      activeTab = btn.getAttribute('data-dep-tab');
-      document.querySelectorAll('#depositFilterTabs .tab-pill').forEach(function (el) {
-        el.classList.toggle('active', el === btn);
-      });
-      applyTabVisibility();
-    });
-
     const rangeEl = document.getElementById('lectNivelRange');
     const numEl = document.getElementById('lectNivel');
-    rangeEl.addEventListener('input', function () {
-      numEl.value = rangeEl.value;
-      updateLitrosPreview();
-    });
+    rangeEl.addEventListener('input', function () { numEl.value = rangeEl.value; updateLitrosPreview(); });
     numEl.addEventListener('input', function () {
       const v = Math.max(0, Math.min(100, Number(numEl.value) || 0));
       rangeEl.value = v;
@@ -231,7 +288,18 @@
     document.getElementById('lectCisterna').addEventListener('change', updateLitrosPreview);
     document.getElementById('filterLectCisterna').addEventListener('change', renderReadingsTable);
 
-    // Guardar lectura de nivel
+    // Clic en cualquier cisterna o tinaco para abrir expediente
+    function handleDepClick(ev) {
+      const btn = ev.target.closest('[data-open-dep]');
+      if (!btn) return;
+      const id = Number(btn.getAttribute('data-open-dep'));
+      const hydro = SIMCRA.metrics.getHydraulicSummary(snapshot);
+      const dep = hydro.all.find(function (d) { return Number(d.id_cisterna) === id; });
+      if (dep) openDepositDetail(dep);
+    }
+    document.getElementById('cisternCardsGrid').addEventListener('click', handleDepClick);
+    document.getElementById('tinacosByBuildingGrid').addEventListener('click', handleDepClick);
+
     document.getElementById('readingForm').addEventListener('submit', async function (ev) {
       ev.preventDefault();
       try {
@@ -256,16 +324,15 @@
 
         const crit = Number(snapshot.settings.alerta_nivel_critico) || 25;
         if (nivel <= crit) {
-          SIMCRA.ui.toast('¡Alerta RF-12! Nivel crítico (' + nivel + '%). Se recomienda revisión/pipa.', 'warning');
+          SIMCRA.ui.toast('¡Alerta RF-12! Nivel crítico (' + nivel + '%).', 'warning');
         } else {
-          SIMCRA.ui.toast('Lectura de nivel guardada correctamente.', 'success');
+          SIMCRA.ui.toast('Lectura guardada correctamente.', 'success');
         }
       } catch (err) {
         SIMCRA.ui.toast(err.message, 'error');
       }
     });
 
-    // Registrar nuevo depósito (cisterna o tinaco)
     document.getElementById('cisternForm').addEventListener('submit', async function (ev) {
       ev.preventDefault();
       try {
@@ -290,27 +357,12 @@
 
         ev.target.reset();
         await refresh();
-        SIMCRA.ui.toast('Depósito "' + nombre + '" agregado correctamente.', 'success');
+        SIMCRA.ui.toast('Depósito "' + nombre + '" agregado.', 'success');
       } catch (err) {
         SIMCRA.ui.toast(err.message, 'error');
       }
     });
 
-    document.getElementById('cisternCardsGrid').addEventListener('click', async function (ev) {
-      const btn = ev.target.closest('[data-toggle-cis]');
-      if (!btn) return;
-      const id = Number(btn.getAttribute('data-toggle-cis'));
-      const cis = snapshot.cisternas.find(function (c) { return Number(c.id_cisterna) === id; });
-      if (!cis) return;
-      const nextEstado = cis.estado === 'Activa' ? 'Mantenimiento' : (cis.estado === 'Mantenimiento' ? 'Inactiva' : 'Activa');
-      await SIMCRA.repo.update('cisternas', id, { estado: nextEstado }, {
-        modulo: 'Cisternas y Tinacos',
-        detalle: cis.nombre + ' cambió de estado a ' + nextEstado + '.'
-      });
-      await refresh();
-      SIMCRA.ui.toast('Estado de ' + cis.nombre + ' actualizado a ' + nextEstado + '.', 'info');
-    });
-
-    await refresh();
+    await refresh(ctx.snapshot);
   });
 })();

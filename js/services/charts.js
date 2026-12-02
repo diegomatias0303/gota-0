@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Gota-0 - Motor de Gráficas en Canvas 2D estilo Windows XP / Office 2003
-   Soporta HiDPI/Retina, líneas de tendencia con umbral y barras con brillo
+   Gota-0 - Motor de Gráficas Retro estilo Microsoft Excel 2000 / Office XP
+   Plot area clásica con rejilla nítida, barras 3D biseladas y nodos cuadrados
    ========================================================================== */
 
 (function (global) {
@@ -10,8 +10,8 @@
 
   function prepareCanvas(canvas) {
     const parent = canvas.parentElement;
-    const width = Math.max(260, ((parent && parent.clientWidth) || 500) - 8);
-    const height = Math.max(190, ((parent && parent.clientHeight) || 255) - 8);
+    const width = Math.max(260, ((parent && parent.clientWidth) || 500) - 12);
+    const height = Math.max(180, ((parent && parent.clientHeight) || 250) - 12);
     const dpr = Math.min(global.devicePixelRatio || 1, 2);
 
     canvas.width = Math.round(width * dpr);
@@ -37,7 +37,7 @@
 
   SIMCRA.charts = {
     /**
-     * Gráfica de línea + área con línea opcional de umbral de alerta (RF-13).
+     * Gráfica de línea retro estilo Excel 2000 / Monitor de Sistema Windows XP.
      */
     drawLineChart: function (canvas, opts) {
       if (!canvas) return;
@@ -48,18 +48,18 @@
 
       const labels = opts.labels || [];
       const values = opts.values || [];
-      const color = opts.color || '#1f75e8';
+      const color = opts.color || '#0054e3';
       const unit = opts.unit || 'L';
 
       if (!values.length) {
-        ctx.fillStyle = '#5c687e';
-        ctx.font = '12px Tahoma, sans-serif';
+        ctx.fillStyle = '#333344';
+        ctx.font = 'bold 12px Tahoma, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Sin datos disponibles para graficar.', w / 2, h / 2);
         return;
       }
 
-      const pad = { top: 22, right: 18, bottom: 34, left: 52 };
+      const pad = { top: 22, right: 18, bottom: 34, left: 54 };
       const plotW = w - pad.left - pad.right;
       const plotH = h - pad.top - pad.bottom;
 
@@ -67,53 +67,52 @@
       if (opts.threshold && opts.threshold > maxVal) maxVal = opts.threshold;
       maxVal = Math.ceil((maxVal * 1.15) / 1000) * 1000 || 100;
 
-      // Fondo sutil de área de trazado
-      ctx.fillStyle = '#fafcff';
+      // Área de trazado estilo Excel 2000 (gris plateado / blanco con borde negro 1px)
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(pad.left, pad.top, plotW, plotH);
-      ctx.strokeStyle = '#c5d7ef';
+      ctx.strokeStyle = '#000000';
       ctx.lineWidth = 1;
-      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+      ctx.strokeRect(pad.left + 0.5, pad.top + 0.5, plotW, plotH);
 
       // Rejilla horizontal y etiquetas Y
       const steps = 4;
-      ctx.font = '10.5px Tahoma, sans-serif';
+      ctx.font = 'bold 10px Tahoma, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
 
       for (let i = 0; i <= steps; i++) {
         const val = (maxVal / steps) * i;
-        const y = pad.top + plotH - (val / maxVal) * plotH;
-        ctx.strokeStyle = '#d9e5f5';
+        const y = Math.round(pad.top + plotH - (val / maxVal) * plotH) + 0.5;
+        ctx.strokeStyle = i === 0 ? '#000000' : '#c0c8d8';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(pad.left, y);
         ctx.lineTo(w - pad.right, y);
         ctx.stroke();
 
-        ctx.fillStyle = '#4a5974';
-        ctx.fillText(formatAxisValue(val, unit), pad.left - 7, y);
+        ctx.fillStyle = '#000000';
+        ctx.fillText(formatAxisValue(val, unit), pad.left - 6, y);
       }
 
-      // Línea de umbral (ej. consumo anormal)
+      // Línea de umbral RF-13
       if (opts.threshold) {
-        const ty = pad.top + plotH - (opts.threshold / maxVal) * plotH;
+        const ty = Math.round(pad.top + plotH - (opts.threshold / maxVal) * plotH) + 0.5;
         ctx.save();
-        ctx.strokeStyle = '#d9361e';
+        ctx.strokeStyle = '#cc2914';
         ctx.setLineDash([5, 3]);
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(pad.left, ty);
         ctx.lineTo(w - pad.right, ty);
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = '#b8240e';
+        ctx.fillStyle = '#cc2914';
         ctx.textAlign = 'left';
-        ctx.font = '700 10px Tahoma, sans-serif';
-        ctx.fillText(opts.thresholdLabel || 'Umbral', pad.left + 6, ty - 7);
+        ctx.font = 'bold 10px Courier New, monospace';
+        ctx.fillText('[' + (opts.thresholdLabel || 'UMBRAL') + ']', pad.left + 6, ty - 8);
       }
 
-      // Coordenadas de puntos
       const stepX = values.length > 1 ? plotW / (values.length - 1) : 0;
       const pts = values.map(function (v, idx) {
         const x = values.length > 1 ? pad.left + idx * stepX : pad.left + plotW / 2;
@@ -121,17 +120,13 @@
         return { x: x, y: y, v: v, label: labels[idx] || '' };
       });
 
-      // Área sombreada celeste XP
-      const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
-      grad.addColorStop(0, 'rgba(31, 117, 232, 0.28)');
-      grad.addColorStop(1, 'rgba(31, 117, 232, 0.03)');
-
+      // Relleno suave debajo de la línea
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pad.top + plotH);
       pts.forEach(function (p) { ctx.lineTo(p.x, p.y); });
       ctx.lineTo(pts[pts.length - 1].x, pad.top + plotH);
       ctx.closePath();
-      ctx.fillStyle = grad;
+      ctx.fillStyle = 'rgba(0, 84, 227, 0.14)';
       ctx.fill();
 
       // Trazo principal
@@ -142,24 +137,22 @@
       });
       ctx.strokeStyle = color;
       ctx.lineWidth = 2.5;
-      ctx.lineJoin = 'round';
       ctx.stroke();
 
-      // Puntos y etiquetas X
+      // Marcadores cuadrados clásicos estilo Excel 2000
       const labelStep = Math.max(1, Math.ceil(pts.length / 8));
       pts.forEach(function (p, idx) {
         const isAlert = opts.threshold && p.v > opts.threshold;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, isAlert ? 4.8 : 3.8, 0, Math.PI * 2);
-        ctx.fillStyle = isAlert ? '#d9361e' : '#ffffff';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = isAlert ? '#8c1908' : color;
-        ctx.stroke();
+        const size = isAlert ? 8 : 6;
+        ctx.fillStyle = isAlert ? '#cc2914' : '#ffcc00';
+        ctx.fillRect(p.x - size / 2, p.y - size / 2, size, size);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(p.x - size / 2, p.y - size / 2, size, size);
 
         if (idx % labelStep === 0 || idx === pts.length - 1) {
-          ctx.fillStyle = '#3f4b61';
-          ctx.font = '10.5px Tahoma, sans-serif';
+          ctx.fillStyle = '#000000';
+          ctx.font = 'bold 10px Tahoma, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
           ctx.fillText(p.label, p.x, pad.top + plotH + 8);
@@ -168,7 +161,7 @@
     },
 
     /**
-     * Gráfica de barras con brillo clásico Windows XP / Excel 2003.
+     * Gráfica de barras 3D biseladas estilo Microsoft Excel 2000 / 2003.
      */
     drawBarChart: function (canvas, opts) {
       if (!canvas) return;
@@ -182,14 +175,14 @@
       const unit = opts.unit || 'L';
 
       if (!labels.length || !datasets.length) {
-        ctx.fillStyle = '#5c687e';
-        ctx.font = '12px Tahoma, sans-serif';
+        ctx.fillStyle = '#333344';
+        ctx.font = 'bold 12px Tahoma, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Sin datos disponibles para graficar.', w / 2, h / 2);
         return;
       }
 
-      const pad = { top: 22, right: 16, bottom: 34, left: 52 };
+      const pad = { top: 24, right: 16, bottom: 34, left: 54 };
       const plotW = w - pad.left - pad.right;
       const plotH = h - pad.top - pad.bottom;
 
@@ -201,36 +194,35 @@
       });
       maxVal = Math.ceil((maxVal * 1.18) / 100) * 100 || 100;
 
-      // Fondo de área
-      ctx.fillStyle = '#fafcff';
+      // Fondo clásico gris Excel 2000
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(pad.left, pad.top, plotW, plotH);
-      ctx.strokeStyle = '#c5d7ef';
+      ctx.strokeStyle = '#000000';
       ctx.lineWidth = 1;
-      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+      ctx.strokeRect(pad.left + 0.5, pad.top + 0.5, plotW, plotH);
 
-      // Rejilla Y
       const steps = 4;
-      ctx.font = '10.5px Tahoma, sans-serif';
+      ctx.font = 'bold 10px Tahoma, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       for (let i = 0; i <= steps; i++) {
         const val = (maxVal / steps) * i;
-        const y = pad.top + plotH - (val / maxVal) * plotH;
-        ctx.strokeStyle = '#d9e5f5';
+        const y = Math.round(pad.top + plotH - (val / maxVal) * plotH) + 0.5;
+        ctx.strokeStyle = i === 0 ? '#000000' : '#c0c8d8';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(pad.left, y);
         ctx.lineTo(w - pad.right, y);
         ctx.stroke();
 
-        ctx.fillStyle = '#4a5974';
-        ctx.fillText(formatAxisValue(val, unit), pad.left - 7, y);
+        ctx.fillStyle = '#000000';
+        ctx.fillText(formatAxisValue(val, unit), pad.left - 6, y);
       }
 
       const groupW = plotW / labels.length;
-      const barGap = 5;
-      const maxGroupInner = Math.min(groupW * 0.72, 106);
-      const barW = Math.max(12, (maxGroupInner - barGap * (datasets.length - 1)) / datasets.length);
+      const barGap = 8;
+      const maxGroupInner = Math.min(groupW * 0.72, 110);
+      const barW = Math.max(14, (maxGroupInner - barGap * (datasets.length - 1)) / datasets.length);
 
       labels.forEach(function (lbl, gIdx) {
         const totalBarsW = datasets.length * barW + (datasets.length - 1) * barGap;
@@ -238,46 +230,40 @@
 
         datasets.forEach(function (ds, dIdx) {
           const val = Number((ds.values || [])[gIdx]) || 0;
-          const barH = (val / maxVal) * plotH;
-          const x = startX + dIdx * (barW + barGap);
-          const y = pad.top + plotH - barH;
-          const baseColor = ds.color || '#1f75e8';
+          const barH = Math.max(2, (val / maxVal) * plotH);
+          const x = Math.round(startX + dIdx * (barW + barGap));
+          const y = Math.round(pad.top + plotH - barH);
+          const baseColor = ds.color || '#0054e3';
 
-          // Barra con borde nítido y brillo lateral XP
+          // Sombra 3D retro a la derecha
+          if (val > 0) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+            ctx.fillRect(x + 4, y + 3, barW, Math.max(0, barH - 3));
+          }
+
+          // Cuerpo principal con borde negro 1px
           ctx.fillStyle = baseColor;
-          ctx.beginPath();
-          const r = Math.min(3, barW / 4, barH);
-          ctx.moveTo(x, y + r);
-          ctx.arcTo(x, y, x + r, y, r);
-          ctx.arcTo(x + barW, y, x + barW, y + r, r);
-          ctx.lineTo(x + barW, pad.top + plotH);
-          ctx.lineTo(x, pad.top + plotH);
-          ctx.closePath();
-          ctx.fill();
+          ctx.fillRect(x, y, barW, barH);
 
-          // Brillo vítreo izquierdo
-          const sheen = ctx.createLinearGradient(x, y, x + barW, y);
-          sheen.addColorStop(0, 'rgba(255, 255, 255, 0.36)');
-          sheen.addColorStop(0.42, 'rgba(255, 255, 255, 0.08)');
-          sheen.addColorStop(1, 'rgba(0, 18, 60, 0.14)');
-          ctx.fillStyle = sheen;
-          ctx.fill();
+          // Bisel superior e izquierdo claro
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.fillRect(x + 1, y + 1, Math.max(1, barW * 0.28), Math.max(0, barH - 2));
 
-          ctx.strokeStyle = 'rgba(0, 24, 72, 0.28)';
+          ctx.strokeStyle = '#000000';
           ctx.lineWidth = 1;
-          ctx.stroke();
+          ctx.strokeRect(x + 0.5, y + 0.5, barW, barH);
 
-          if (val > 0 && barW >= 18) {
-            ctx.fillStyle = '#002875';
-            ctx.font = '700 10px Tahoma, sans-serif';
+          if (val > 0 && barW >= 16) {
+            ctx.fillStyle = '#001a5c';
+            ctx.font = 'bold 10px Courier New, monospace';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'bottom';
             ctx.fillText(formatAxisValue(val, unit), x + barW / 2, y - 3);
           }
         });
 
-        ctx.fillStyle = '#3f4b61';
-        ctx.font = '10.5px Tahoma, sans-serif';
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 10px Tahoma, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         ctx.fillText(lbl, pad.left + gIdx * groupW + groupW / 2, pad.top + plotH + 8);
@@ -285,7 +271,7 @@
     },
 
     /**
-     * Gráfica de Dona/Anillo (Consumo vs Desperdicio vs Ahorro).
+     * Gráfica de Dona Retro con bordes nítidos de 1px negro.
      */
     drawDonutChart: function (canvas, opts) {
       if (!canvas) return;
@@ -298,8 +284,8 @@
       const total = segments.reduce(function (sum, s) { return sum + Number(s.value); }, 0);
 
       if (!total) {
-        ctx.fillStyle = '#5c687e';
-        ctx.font = '12px Tahoma, sans-serif';
+        ctx.fillStyle = '#333344';
+        ctx.font = 'bold 12px Tahoma, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Sin datos disponibles.', w / 2, h / 2);
         return;
@@ -308,8 +294,14 @@
       const cx = w / 2;
       const cy = h / 2;
       const outerR = Math.min(w, h) * 0.42;
-      const innerR = outerR * 0.6;
+      const innerR = outerR * 0.58;
       let startAngle = -Math.PI / 2;
+
+      // Sombra dura retro
+      ctx.beginPath();
+      ctx.arc(cx + 3, cy + 4, outerR, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+      ctx.fill();
 
       segments.forEach(function (seg) {
         const slice = (Number(seg.value) / total) * Math.PI * 2;
@@ -319,30 +311,32 @@
         ctx.arc(cx, cy, outerR, startAngle, endAngle);
         ctx.arc(cx, cy, innerR, endAngle, startAngle, true);
         ctx.closePath();
-        ctx.fillStyle = seg.color || '#1f75e8';
+        ctx.fillStyle = seg.color || '#0054e3';
         ctx.fill();
 
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
         startAngle = endAngle;
       });
 
-      // Centro blanco con borde sutil XP
       ctx.beginPath();
-      ctx.arc(cx, cy, innerR - 1, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
+      ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffe8';
       ctx.fill();
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
 
-      ctx.fillStyle = '#002875';
-      ctx.font = '700 18px Trebuchet MS, Tahoma, sans-serif';
+      ctx.fillStyle = '#001a5c';
+      ctx.font = 'bold 19px Courier New, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(opts.centerValue || '', cx, cy - 8);
+      ctx.fillText(opts.centerValue || '', cx, cy - 7);
 
-      ctx.fillStyle = '#5c687e';
-      ctx.font = '600 10.5px Tahoma, sans-serif';
+      ctx.fillStyle = '#333344';
+      ctx.font = 'bold 10px Tahoma, sans-serif';
       ctx.fillText(opts.centerLabel || '', cx, cy + 12);
     }
   };

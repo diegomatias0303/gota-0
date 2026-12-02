@@ -10,105 +10,131 @@
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
 </head>
-<body>
-  <div class="app-shell">
-    <div id="appSidebar"></div>
-    <div class="app-main">
-      <div id="appTopbar"></div>
+<body class="xp-desktop">
+  <div class="xp-window-frame">
+    <div id="appTopbar"></div>
 
-      <main class="page-content">
-        <div class="page-header">
-          <div>
-            <h1>Metas de Ahorro, Evaluación de Impacto y Reportes</h1>
-            <p>Indicadores por alumno, comparativa Antes vs Después (Sección 17), impacto ambiental (HU-19), recomendaciones (HU-16) y reportes mensuales (RF-16).</p>
-          </div>
-          <div class="flex flex-wrap gap-1 no-print" id="reportActionButtons">
-            <button type="button" class="btn btn-outline" id="btnExportResumenCsv">⬇️ Exportar Reporte Mensual (CSV)</button>
-            <button type="button" class="btn btn-primary" id="btnPrintReport">🖨️ Imprimir / Guardar PDF</button>
-          </div>
-        </div>
+    <div class="xp-window-body">
+      <div id="appSidebar"></div>
 
-        <!-- Indicadores Ambientales y por Alumno (RF-17, HU-14, HU-19) -->
-        <section class="grid grid-kpi mb-3" id="envKpiGrid"></section>
-
-        <!-- Evaluación del Impacto Antes vs Después (Sección 17) -->
-        <section class="card mb-3">
-          <div class="card-header">
-            <h2 class="card-title">📊 Evaluación del Impacto: Línea Base (Antes) vs Resultados (Después)</h2>
-            <span class="badge badge-eco" id="impactPeriodsBadge"></span>
-          </div>
-          <div class="card-body compact">
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Indicador de Éxito</th>
-                    <th class="text-right" id="thAntes">Antes (Línea Base)</th>
-                    <th class="text-right" id="thDespues">Después (Actual)</th>
-                    <th class="text-right">Variación / Impacto</th>
-                  </tr>
-                </thead>
-                <tbody id="impactTableBody"></tbody>
-              </table>
+      <div class="app-main">
+        <main class="page-content">
+          <div class="page-header">
+            <div>
+              <h1>Metas, Impacto y Reportes</h1>
+            </div>
+            <div class="flex flex-wrap gap-1 no-print" id="reportActionButtons">
+              <button type="button" class="btn btn-outline" id="btnExportResumenCsv">Exportar CSV</button>
+              <button type="button" class="btn btn-primary" id="btnPrintReport">Imprimir / PDF</button>
             </div>
           </div>
-        </section>
 
-        <!-- Metas de reducción (RF-18, HU-20) -->
-        <section class="grid grid-split-form mb-3">
-          <div class="card no-print" id="cardMetaForm">
-            <div class="card-header">
-              <h2 class="card-title">🎯 Configurar Meta de Reducción (HU-20)</h2>
+          <div class="xp-tabs-shell" id="metasTabs">
+            <div class="xp-tabs-bar no-print" role="tablist" aria-label="Secciones de Metas y Reportes">
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="indicadores" data-xp-label="Indicadores (%)">
+                Indicadores (%)
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="reporte" data-xp-label="Reporte Antes vs Después">
+                Reporte Antes/Después
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="metas" data-xp-label="Metas Activas">
+                Metas <span class="xp-tab-badge" id="tabBadgeMetas">0</span>
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" id="tabBtnNuevaMeta" data-xp-tab="nueva-meta" data-xp-label="Nueva Meta">
+                + Nueva Meta
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="recomendaciones" data-xp-label="Buenas Prácticas">
+                Buenas Prácticas
+              </button>
             </div>
-            <div class="card-body">
-              <form id="metaForm">
-                <div class="form-grid">
-                  <div class="form-group">
-                    <label class="form-label" for="metaPeriodo">Periodo (Mes) <span class="req">*</span></label>
-                    <input type="month" id="metaPeriodo" class="form-control" value="2026-12" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="metaPorcentaje">% Reducción deseada <span class="req">*</span></label>
-                    <input type="number" id="metaPorcentaje" class="form-control" min="1" max="60" value="15" required>
-                  </div>
-                  <div class="form-group full">
-                    <label class="form-label" for="metaObjetivo">Consumo objetivo diario (Litros) <span class="req">*</span></label>
-                    <input type="number" id="metaObjetivo" class="form-control" min="1000" step="100" required>
-                    <span class="form-help" id="metaBaseHelper">Calculado automáticamente con base en el consumo de línea base.</span>
-                  </div>
-                  <div class="form-group full">
-                    <label class="form-label" for="metaDesc">Estrategia o notas</label>
-                    <input type="text" id="metaDesc" class="form-control" placeholder="Ej. Campaña de cierre de llaves e instalación de aireadores">
+
+            <!-- SECCIÓN 1: INDICADORES AMBIENTALES (SOLO DATOS / %) -->
+            <section class="xp-tab-panel print-include" role="tabpanel" data-xp-panel="indicadores">
+              <fieldset class="xp-groupbox mb-0">
+                <legend>Impacto Ambiental y por Alumno · Clic para Abrir</legend>
+                <div class="grid grid-kpi" id="envKpiGrid"></div>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 2: REPORTE ANTES VS DESPUÉS (SEPARADO) -->
+            <section class="xp-tab-panel print-include" role="tabpanel" data-xp-panel="reporte">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Reporte Evaluativo: Antes vs Después</h2>
+                  <span class="badge badge-eco" id="impactPeriodsBadge"></span>
+                </div>
+                <div class="card-body compact">
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Indicador</th>
+                          <th class="text-right" id="thAntes">Antes</th>
+                          <th class="text-right" id="thDespues">Después</th>
+                          <th class="text-right">Variación</th>
+                          <th class="no-print">Detalle</th>
+                        </tr>
+                      </thead>
+                      <tbody id="impactTableBody"></tbody>
+                    </table>
                   </div>
                 </div>
-                <button type="submit" class="btn btn-eco btn-block mt-2">Guardar meta de reducción</button>
-              </form>
-            </div>
-          </div>
+              </div>
+            </section>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">🏁 Seguimiento de Metas Institucionales</h2>
-            </div>
-            <div class="card-body" id="metasListContainer"></div>
-          </div>
-        </section>
+            <!-- SECCIÓN 3: METAS ACTIVAS (SOLO PORCENTAJES) -->
+            <section class="xp-tab-panel print-include" role="tabpanel" data-xp-panel="metas">
+              <fieldset class="xp-groupbox mb-0">
+                <legend>Metas Institucionales · Clic para Abrir</legend>
+                <div class="grid grid-3" id="metasListContainer"></div>
+              </fieldset>
+            </section>
 
-        <!-- Recomendaciones de ahorro (HU-16) -->
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">💡 Recomendaciones de Ahorro para la Comunidad Escolar (HU-16)</h2>
-            <span class="badge badge-eco">Buenas Prácticas CBTis 166</span>
-          </div>
-          <div class="card-body">
-            <div class="grid grid-3" id="tipsGrid"></div>
-          </div>
-        </section>
-      </main>
+            <!-- SECCIÓN 4: CONFIGURAR NUEVA META (SEPARADO) -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="nueva-meta">
+              <fieldset class="xp-groupbox xp-form-container no-print mb-0" id="cardMetaForm">
+                <legend>Configurar Nueva Meta (HU-20)</legend>
+                <form id="metaForm">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="metaPeriodo">Periodo (Mes) <span class="req">*</span></label>
+                      <input type="month" id="metaPeriodo" class="form-control" value="2026-12" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="metaPorcentaje">% Reducción <span class="req">*</span></label>
+                      <input type="number" id="metaPorcentaje" class="form-control" min="1" max="60" value="15" required>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="metaObjetivo">Objetivo diario (L) <span class="req">*</span></label>
+                      <input type="number" id="metaObjetivo" class="form-control" min="1000" step="100" required>
+                      <span class="form-help" id="metaBaseHelper">—</span>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="metaDesc">Estrategia</label>
+                      <input type="text" id="metaDesc" class="form-control" placeholder="Plan de ahorro">
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-eco btn-block mt-2">Guardar Meta</button>
+                </form>
+              </fieldset>
+            </section>
 
-      <div id="appFooter"></div>
+            <!-- SECCIÓN 5: RECOMENDACIONES (SOLO PORCENTAJE / AHORRO · CLIC = CONTENIDO) -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="recomendaciones">
+              <fieldset class="xp-groupbox mb-0">
+                <legend>Buenas Prácticas · Clic para Leer Guía</legend>
+                <div class="grid grid-3" id="tipsGrid"></div>
+              </fieldset>
+            </section>
+          </div>
+        </main>
+      </div>
     </div>
+
+    <div id="appStatusbar"></div>
   </div>
+
+  <div id="appFooter"></div>
 
   <script src="../js/runtime-env.js"></script>
   <script src="../js/config.js"></script>

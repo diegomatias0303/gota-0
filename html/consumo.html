@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Registro de Consumo · Gota-0 CBTis 166</title>
+  <title>Consumo de Agua · Gota-0 CBTis 166</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo-simcra.svg">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -11,123 +11,149 @@
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/charts.css">
 </head>
-<body>
-  <div class="app-shell">
-    <div id="appSidebar"></div>
-    <div class="app-main">
-      <div id="appTopbar"></div>
+<body class="xp-desktop">
+  <div class="xp-window-frame">
+    <div id="appTopbar"></div>
 
-      <main class="page-content">
-        <div class="page-header">
-          <div>
-            <h1>Registro y Análisis de Consumo de Agua</h1>
-            <p>Captura de lecturas inicial/final, cálculo automático de litros, detección de consumos anormales y comparativa de periodos (RF-05, RF-06, RF-13, RF-14).</p>
-          </div>
-          <button type="button" class="btn btn-outline no-print" id="btnExportConsumoCsv">⬇️ Exportar CSV</button>
-        </div>
+    <div class="xp-window-body">
+      <div id="appSidebar"></div>
 
-        <!-- Formulario (Pantalla 2 del prototipo) + Gráfica comparativa -->
-        <section class="grid grid-split-form mb-3">
-          <div class="card" id="cardConsumoForm">
-            <div class="card-header">
-              <h2 class="card-title">📝 Registrar Consumo Diario (HU-03)</h2>
+      <div class="app-main">
+        <main class="page-content">
+          <div class="page-header">
+            <div>
+              <h1>Consumo de Agua</h1>
             </div>
-            <div class="card-body">
-              <form id="consumoForm">
-                <div class="form-grid">
-                  <div class="form-group">
-                    <label class="form-label" for="consFecha">Fecha <span class="req">*</span></label>
-                    <input type="date" id="consFecha" class="form-control" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="consCisterna">Cisterna / Medidor <span class="req">*</span></label>
-                    <select id="consCisterna" class="form-control" required></select>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="consLectIni">Lectura inicial (L) <span class="req">*</span></label>
-                    <input type="number" id="consLectIni" class="form-control" min="0" step="10" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="consLectFin">Lectura final (L) <span class="req">*</span></label>
-                    <input type="number" id="consLectFin" class="form-control" min="0" step="10" required>
-                  </div>
-                  <div class="form-group full">
-                    <div class="calc-highlight">
-                      <div>
-                        <div class="small fw-600">Consumo calculado (RF-06)</div>
-                        <div class="xs text-muted" id="consPerStudentPreview">Consumo estimado por alumno: —</div>
-                      </div>
-                      <div class="calc-highlight-value" id="consCalculadoDisplay">0 L</div>
-                    </div>
-                  </div>
-                  <div class="form-group full">
-                    <label class="form-label" for="consObs">Observaciones</label>
-                    <textarea id="consObs" class="form-control" placeholder="Ej. Doble turno normal, riego matutino o incidencia detectada"></textarea>
+            <button type="button" class="btn btn-outline no-print" id="btnExportConsumoCsv">Exportar CSV</button>
+          </div>
+
+          <div class="xp-tabs-shell" id="consumoTabs">
+            <div class="xp-tabs-bar no-print" role="tablist" aria-label="Secciones de Consumo">
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="indicadores" data-xp-label="Indicadores (%)">
+                Indicadores (%)
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="grafica" data-xp-label="Gráfica Comparativa">
+                Gráfica Comparativa
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" id="tabBtnRegistrarConsumo" data-xp-tab="registrar" data-xp-label="Registrar Consumo">
+                + Registrar Consumo
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="historico" data-xp-label="Historial de Consumos">
+                Historial Consumos <span class="xp-tab-badge" id="tabBadgeConsumos">0</span>
+              </button>
+            </div>
+
+            <!-- SECCIÓN 1: INDICADORES (SOLO DATOS / %) -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="indicadores">
+              <fieldset class="xp-groupbox mb-0">
+                <legend>Comparativa de Periodos · Clic para Abrir</legend>
+                <div class="filter-bar mb-2">
+                  <select id="comparePeriodA" class="form-control"></select>
+                  <span class="fw-700">VS</span>
+                  <select id="comparePeriodB" class="form-control"></select>
+                </div>
+                <div class="grid grid-3" id="compareSummaryGrid"></div>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 2: GRÁFICA COMPARATIVA -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="grafica">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Gráfica Comparativa entre Periodos</h2>
+                  <span class="badge badge-primary" id="chartCompareLabel">—</span>
+                </div>
+                <div class="card-body">
+                  <div class="chart-container tall">
+                    <canvas id="chartConsumoPeriodos"></canvas>
                   </div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block mt-2">Registrar consumo</button>
-              </form>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">📊 Comparación de Consumo entre Periodos (HU-12)</h2>
-              <div class="flex gap-1 items-center flex-wrap">
-                <select id="comparePeriodA" class="form-control" style="width:auto;padding:.35rem .6rem;font-size:.82rem;"></select>
-                <span class="small text-muted">vs</span>
-                <select id="comparePeriodB" class="form-control" style="width:auto;padding:.35rem .6rem;font-size:.82rem;"></select>
               </div>
-            </div>
-            <div class="card-body">
-              <div class="chart-container">
-                <canvas id="chartConsumoPeriodos"></canvas>
+            </section>
+
+            <!-- SECCIÓN 3: FORMULARIO -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="registrar">
+              <fieldset class="xp-groupbox xp-form-container mb-0" id="cardConsumoForm">
+                <legend>Registrar Consumo Diario (HU-03)</legend>
+                <form id="consumoForm">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="consFecha">Fecha <span class="req">*</span></label>
+                      <input type="date" id="consFecha" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="consCisterna">Cisterna / Medidor <span class="req">*</span></label>
+                      <select id="consCisterna" class="form-control" required></select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="consLectIni">Lectura inicial (L) <span class="req">*</span></label>
+                      <input type="number" id="consLectIni" class="form-control" min="0" step="10" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="consLectFin">Lectura final (L) <span class="req">*</span></label>
+                      <input type="number" id="consLectFin" class="form-control" min="0" step="10" required>
+                    </div>
+                    <div class="form-group full">
+                      <div class="calc-highlight">
+                        <div>
+                          <div class="small fw-700">Consumo calculado (RF-06)</div>
+                          <div class="xs text-muted" id="consPerStudentPreview">—</div>
+                        </div>
+                        <div class="calc-highlight-value" id="consCalculadoDisplay">0 L</div>
+                      </div>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="consObs">Observaciones</label>
+                      <textarea id="consObs" class="form-control" placeholder="Notas del día"></textarea>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-block mt-2">Registrar Consumo</button>
+                </form>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 4: HISTORIAL SEPARADO -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="historico">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Historial de Consumos</h2>
+                  <div class="filter-bar mb-0">
+                    <select id="filterConsPeriodo" class="form-control">
+                      <option value="">Todos los periodos</option>
+                    </select>
+                    <select id="filterConsCisterna" class="form-control">
+                      <option value="">Todas las cisternas</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="card-body compact">
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Fecha</th>
+                          <th>Cisterna</th>
+                          <th class="text-right">Consumo (L)</th>
+                          <th class="text-right">L/Alumno</th>
+                          <th>Estado</th>
+                          <th class="no-print">Detalle</th>
+                        </tr>
+                      </thead>
+                      <tbody id="consumoTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
-              <div class="grid grid-3 mt-2" id="compareSummaryGrid"></div>
-            </div>
+            </section>
           </div>
-        </section>
-
-        <!-- Histórico filtrable (RF-15) -->
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">🗂️ Histórico de Consumos Registrados</h2>
-            <div class="filter-bar mb-0">
-              <select id="filterConsPeriodo" class="form-control">
-                <option value="">Todos los periodos</option>
-              </select>
-              <select id="filterConsCisterna" class="form-control">
-                <option value="">Todas las cisternas</option>
-              </select>
-            </div>
-          </div>
-          <div class="card-body compact">
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Fecha</th>
-                    <th>Periodo</th>
-                    <th>Cisterna</th>
-                    <th class="text-right">Lectura Inicial</th>
-                    <th class="text-right">Lectura Final</th>
-                    <th class="text-right">Consumo (L)</th>
-                    <th class="text-right">L / Alumno</th>
-                    <th>Estado</th>
-                    <th>Observaciones</th>
-                    <th class="no-print">Acción</th>
-                  </tr>
-                </thead>
-                <tbody id="consumoTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <div id="appFooter"></div>
+        </main>
+      </div>
     </div>
+
+    <div id="appStatusbar"></div>
   </div>
+
+  <div id="appFooter"></div>
 
   <script src="../js/runtime-env.js"></script>
   <script src="../js/config.js"></script>

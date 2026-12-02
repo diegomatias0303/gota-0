@@ -5,11 +5,11 @@
 (function () {
   'use strict';
 
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', async function () {
     SIMCRA.repo.init();
 
-    // Si ya tiene sesión activa, ir directo a su pantalla inicial
-    const current = SIMCRA.auth.getCurrentUser();
+    // Verificar sesión activa real (en modo API valida la cookie HttpOnly)
+    const current = await SIMCRA.auth.verifySession();
     if (current) {
       window.location.href = SIMCRA.auth.getHomeForUser(current);
       return;
@@ -31,6 +31,25 @@
     const errorBox = document.getElementById('loginError');
     const errorText = document.getElementById('loginErrorText');
     const form = document.getElementById('loginForm');
+
+    // Pestañas del modo de acceso (Seleccionar cuenta vs Correo y contraseña)
+    const modeTabs = document.querySelectorAll('[data-login-tab]');
+    const modePanels = document.querySelectorAll('[data-login-panel]');
+    modeTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        const target = tab.getAttribute('data-login-tab');
+        modeTabs.forEach(function (t) {
+          const act = t === tab;
+          t.classList.toggle('active', act);
+          t.setAttribute('aria-selected', act ? 'true' : 'false');
+        });
+        modePanels.forEach(function (p) {
+          p.classList.toggle('active', p.getAttribute('data-login-panel') === target);
+        });
+        errorBox.classList.add('hidden');
+        if (target === 'manual') correoInput.focus();
+      });
+    });
 
     grid.innerHTML = demoRoles.map(function (d) {
       return (

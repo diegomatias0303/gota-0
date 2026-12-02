@@ -1,6 +1,6 @@
 /* ==========================================================================
-   SIMCRA - Capa de Repositorio de Datos (Adapter Pattern)
-   Soporta localStorage hoy y REST API + PostgreSQL mañana sin reescribir la UI.
+   Gota-0 (SIMCRA) - Capa de Repositorio de Datos (Adapter Pattern)
+   Soporta localStorage offline y REST API + PostgreSQL con sesión HttpOnly.
    ========================================================================== */
 
 (function (global) {
@@ -17,7 +17,6 @@
     }
     try {
       const parsed = JSON.parse(raw);
-      // Asegurar que todas las tablas existan
       const fallback = SIMCRA.createSeedData();
       Object.keys(fallback).forEach(function (k) {
         if (parsed[k] === undefined) parsed[k] = fallback[k];
@@ -57,22 +56,46 @@
 
   async function apiRequest(endpoint, options) {
     const url = SIMCRA.config.API_BASE_URL + endpoint;
-    const response = await fetch(url, Object.assign({
+    const opts = Object.assign({
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' }
-    }, options || {}));
+    }, options || {});
+
+    const response = await fetch(url, opts);
+    const rawText = response.status === 204 ? '' : await response.text();
+    let parsed = null;
+    if (rawText) {
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (e) {
+        parsed = null;
+      }
+    }
 
     if (!response.ok) {
-      let errMsg = 'Error API (' + response.status + ')';
-      try {
-        const data = await response.json();
-        if (data && data.error) errMsg = data.error;
-      } catch (e) {
-        const text = await response.text();
-        if (text) errMsg = text;
+      if (response.status === 401 && endpoint !== '/auth/login' && endpoint !== '/auth/me') {
+        try {
+          global.localStorage.removeItem(SIMCRA.config.SESSION_KEY);
+        } catch (e) { /* ignore */ }
+        if (!/login\.html$/i.test(global.location.pathname)) {
+          global.location.href = 'login.html';
+        }
       }
-      throw new Error(errMsg);
+
+      let errMsg = 'Error de conexión con el servidor (' + response.status + ').';
+      if (parsed && parsed.error) {
+        errMsg = parsed.error;
+      } else if (response.status === 502 || response.status === 503 || response.status === 504) {
+        errMsg = 'El servidor en Render está despertando. Espera unos segundos e intenta de nuevo.';
+      } else if (rawText && !/^</.test(rawText.trim())) {
+        errMsg = rawText.slice(0, 200);
+      }
+      const err = new Error(errMsg);
+      err.status = response.status;
+      throw err;
     }
-    return response.status === 204 ? null : response.json();
+
+    return response.status === 204 ? null : parsed;
   }
 
   SIMCRA.repo = {
@@ -103,11 +126,7 @@
       const meta = SIMCRA.schema.TABLES[table];
       if (!meta) throw new Error('Tabla desconocida: ' + table);
 
-      if (this.isApiMode()) {
-        return apiRequest(meta.endpoint + '/' + encodeURIComponent(id));
-      }
-      const db = readStore();
-      const items = db[table] || [];
+      const items = await this.list(table);
       return items.find(function (item) {
         return String(item[meta.pk]) === String(id);
       }) || null;
@@ -124,7 +143,10 @@
           body: JSON.stringify(record)
         });
         if (table !== 'bitacora' && auditMeta) {
-          await this.logAudit(auditMeta.modulo || table, 'CREAR', auditMeta.detalle || ('Registro #' + created[meta.pk]));
+          const det = typeof auditMeta.detalle === 'function'
+            ? auditMeta.detalle(created)
+            : (auditMeta.detalle || ('Registro #' + created[meta.pk]));
+          await this.logAudit(auditMeta.modulo || table, 'CREAR', det);
         }
         return created;
       }
@@ -138,7 +160,10 @@
       writeStore(db);
 
       if (table !== 'bitacora' && auditMeta) {
-        await this.logAudit(auditMeta.modulo || table, 'CREAR', auditMeta.detalle || ('Registro #' + newRecord[meta.pk]));
+        const det = typeof auditMeta.detalle === 'function'
+          ? auditMeta.detalle(newRecord)
+          : (auditMeta.detalle || ('Registro #' + newRecord[meta.pk]));
+        await this.logAudit(auditMeta.modulo || table, 'CREAR', det);
       }
       return newRecord;
     },
@@ -227,9 +252,6 @@
       return db.settings;
     },
 
-    /**
-     * RF-20: Mantener bitácora de modificaciones importantes.
-     */
     logAudit: async function (modulo, accion, detalle, userOverride) {
       const current = userOverride || (SIMCRA.auth ? SIMCRA.auth.getCurrentUser() : null);
       const entry = {
@@ -245,7 +267,7 @@
         try {
           return await apiRequest('/bitacora', {
             method: 'POST',
-            body: JSON.stringify(entry)
+            body: JSON.stringify({ modulo: modulo, accion: accion, detalle: detalle })
           });
         } catch (e) {
           return entry;
@@ -261,9 +283,6 @@
       return entry;
     },
 
-    /**
-     * RNF Respaldo: Exportar / importar copia de seguridad JSON.
-     */
     exportBackup: async function () {
       if (this.isApiMode()) {
         return apiRequest('/backup');
@@ -292,34 +311,16 @@
       return seed;
     },
 
+    /**
+     * Obtiene toda la instantánea del sistema en UNA sola petición HTTP en modo API.
+     */
     getAllSnapshot: async function () {
       if (!this.isApiMode()) {
         return readStore();
       }
-      const results = await Promise.all([
-        this.getSettings(),
-        this.list('usuarios'),
-        this.list('cisternas'),
-        this.list('lecturas'),
-        this.list('consumos'),
-        this.list('pipas'),
-        this.list('fugas'),
-        this.list('mantenimientos'),
-        this.list('metas'),
-        this.list('bitacora')
-      ]);
-      return {
-        settings: results[0],
-        usuarios: results[1],
-        cisternas: results[2],
-        lecturas: results[3],
-        consumos: results[4],
-        pipas: results[5],
-        fugas: results[6],
-        mantenimientos: results[7],
-        metas: results[8],
-        bitacora: results[9]
-      };
+      const snap = await apiRequest('/snapshot');
+      snap.settings = Object.assign({}, SIMCRA.config.DEFAULT_SETTINGS, snap.settings || {});
+      return snap;
     }
   };
 })(window);

@@ -3,168 +3,195 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Usuarios, Bitácora y Respaldos · Gota-0 CBTis 166</title>
+  <title>Usuarios y Bitácora · Gota-0 CBTis 166</title>
   <link rel="icon" type="image/svg+xml" href="../assets/logo-simcra.svg">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
 </head>
-<body>
-  <div class="app-shell">
-    <div id="appSidebar"></div>
-    <div class="app-main">
-      <div id="appTopbar"></div>
+<body class="xp-desktop">
+  <div class="xp-window-frame">
+    <div id="appTopbar"></div>
 
-      <main class="page-content">
-        <div class="page-header">
-          <div>
-            <h1>Administración de Usuarios, Parámetros y Bitácora</h1>
-            <p>Control de cuentas y roles (RF-02, HU-01), configuración de alertas, respaldo de información y bitácora de auditoría (RF-20).</p>
-          </div>
-          <div class="flex flex-wrap gap-1 no-print">
-            <button type="button" class="btn btn-outline" id="btnExportBackup">💾 Descargar respaldo JSON</button>
-            <label class="btn btn-outline" for="inputRestoreBackup" style="cursor:pointer;">📂 Restaurar respaldo</label>
-            <input type="file" id="inputRestoreBackup" accept=".json,application/json" class="hidden">
-            <button type="button" class="btn btn-danger" id="btnResetDemo">↻ Restablecer datos demo</button>
-          </div>
-        </div>
+    <div class="xp-window-body">
+      <div id="appSidebar"></div>
 
-        <!-- Gestión de Usuarios + Configuración de Parámetros -->
-        <section class="grid grid-2 mb-3">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">👤 Registrar Nuevo Usuario (HU-01)</h2>
+      <div class="app-main">
+        <main class="page-content">
+          <div class="page-header">
+            <div>
+              <h1>Administración, Parámetros y Bitácora</h1>
             </div>
-            <div class="card-body">
-              <form id="userForm">
-                <div class="form-grid">
-                  <div class="form-group full">
-                    <label class="form-label" for="usrNombre">Nombre completo <span class="req">*</span></label>
-                    <input type="text" id="usrNombre" class="form-control" placeholder="Ej. Laura Gómez Pérez" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="usrCorreo">Correo institucional <span class="req">*</span></label>
-                    <input type="email" id="usrCorreo" class="form-control" placeholder="nombre@cbtis166.edu.mx" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="usrRol">Rol en el sistema <span class="req">*</span></label>
-                    <select id="usrRol" class="form-control" required>
-                      <option value="administrador">Administrador</option>
-                      <option value="direccion">Dirección</option>
-                      <option value="administracion">Administración</option>
-                      <option value="mantenimiento">Mantenimiento</option>
-                      <option value="docente">Docente</option>
-                      <option value="alumno">Alumno</option>
-                      <option value="ambiental">Responsable Ambiental</option>
-                    </select>
-                  </div>
-                  <div class="form-group full">
-                    <label class="form-label" for="usrPassword">Contraseña inicial <span class="req">*</span></label>
-                    <input type="password" id="usrPassword" class="form-control" minlength="6" placeholder="Mínimo 6 caracteres (se guarda cifrada con SHA-256)" required>
+          </div>
+
+          <div class="xp-tabs-shell" id="usuariosTabs">
+            <div class="xp-tabs-bar no-print" role="tablist" aria-label="Secciones de Administración">
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="directorio" data-xp-label="Usuarios">
+                Usuarios <span class="xp-tab-badge" id="tabBadgeUsuarios">0</span>
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="nuevo" data-xp-label="Nuevo Usuario">
+                + Nuevo Usuario
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="parametros" data-xp-label="Parámetros">
+                Parámetros
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="respaldos" data-xp-label="Respaldos">
+                Respaldos
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="bitacora" data-xp-label="Historial Bitácora">
+                Bitácora <span class="xp-tab-badge" id="auditCountBadge">0</span>
+              </button>
+            </div>
+
+            <!-- SECCIÓN 1: DIRECTORIO -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="directorio">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Cuentas Institucionales (RF-02)</h2>
+                </div>
+                <div class="card-body compact">
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>ID</th>
+                          <th>Nombre</th>
+                          <th>Rol</th>
+                          <th>Estado</th>
+                          <th class="no-print">Acción</th>
+                          <th class="no-print">Detalle</th>
+                        </tr>
+                      </thead>
+                      <tbody id="usersTableBody"></tbody>
+                    </table>
                   </div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block mt-2">Crear cuenta de usuario</button>
-              </form>
-            </div>
-          </div>
+              </div>
+            </section>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">⚙️ Parámetros del Plantel y Umbrales de Alerta</h2>
-            </div>
-            <div class="card-body">
-              <form id="settingsForm">
-                <div class="form-grid">
-                  <div class="form-group">
-                    <label class="form-label" for="cfgAlumnos">Población estudiantil</label>
-                    <input type="number" id="cfgAlumnos" class="form-control" min="50" required>
+            <!-- SECCIÓN 2: NUEVO USUARIO -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="nuevo">
+              <fieldset class="xp-groupbox xp-form-container mb-0">
+                <legend>Registrar Nuevo Usuario (HU-01)</legend>
+                <form id="userForm">
+                  <div class="form-grid">
+                    <div class="form-group full">
+                      <label class="form-label" for="usrNombre">Nombre completo <span class="req">*</span></label>
+                      <input type="text" id="usrNombre" class="form-control" placeholder="Ej. Laura Gómez Pérez" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="usrCorreo">Correo <span class="req">*</span></label>
+                      <input type="email" id="usrCorreo" class="form-control" placeholder="nombre@cbtis166.edu.mx" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="usrRol">Rol <span class="req">*</span></label>
+                      <select id="usrRol" class="form-control" required>
+                        <option value="administrador">Administrador</option>
+                        <option value="direccion">Dirección</option>
+                        <option value="administracion">Administración</option>
+                        <option value="mantenimiento">Mantenimiento</option>
+                        <option value="docente">Docente</option>
+                        <option value="alumno">Alumno</option>
+                        <option value="ambiental">Responsable Ambiental</option>
+                      </select>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="usrPassword">Contraseña <span class="req">*</span></label>
+                      <input type="password" id="usrPassword" class="form-control" minlength="6" placeholder="Mínimo 6 caracteres" required>
+                    </div>
                   </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cfgEsperado">Consumo diario esperado (L)</label>
-                    <input type="number" id="cfgEsperado" class="form-control" min="1000" step="100" required>
+                  <button type="submit" class="btn btn-primary btn-block mt-2">Crear Cuenta</button>
+                </form>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 3: PARÁMETROS -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="parametros">
+              <fieldset class="xp-groupbox xp-form-container mb-0">
+                <legend>Parámetros y Umbrales del Plantel</legend>
+                <form id="settingsForm">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="cfgAlumnos">Alumnos</label>
+                      <input type="number" id="cfgAlumnos" class="form-control" min="50" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cfgEsperado">Consumo esperado (L/día)</label>
+                      <input type="number" id="cfgEsperado" class="form-control" min="1000" step="100" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cfgCritico">Alerta crítica (%)</label>
+                      <input type="number" id="cfgCritico" class="form-control" min="5" max="50" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cfgPreventivo">Alerta preventiva (%)</label>
+                      <input type="number" id="cfgPreventivo" class="form-control" min="10" max="70" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cfgConsumoPct">Umbral anormal (+%)</label>
+                      <input type="number" id="cfgConsumoPct" class="form-control" min="5" max="100" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cfgPeriodoBase">Línea Base (Antes)</label>
+                      <input type="month" id="cfgPeriodoBase" class="form-control" required>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="cfgPeriodoActual">Periodo Actual (Después)</label>
+                      <input type="month" id="cfgPeriodoActual" class="form-control" required>
+                    </div>
                   </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cfgCritico">Alerta cisterna crítica (%)</label>
-                    <input type="number" id="cfgCritico" class="form-control" min="5" max="50" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cfgPreventivo">Alerta cisterna preventiva (%)</label>
-                    <input type="number" id="cfgPreventivo" class="form-control" min="10" max="70" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cfgConsumoPct">Umbral consumo anormal (+%)</label>
-                    <input type="number" id="cfgConsumoPct" class="form-control" min="5" max="100" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cfgPeriodoBase">Periodo Línea Base (Antes)</label>
-                    <input type="month" id="cfgPeriodoBase" class="form-control" required>
-                  </div>
-                  <div class="form-group full">
-                    <label class="form-label" for="cfgPeriodoActual">Periodo Actual (Después)</label>
-                    <input type="month" id="cfgPeriodoActual" class="form-control" required>
+                  <button type="submit" class="btn btn-eco btn-block mt-2">Guardar Parámetros</button>
+                </form>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 4: RESPALDOS (SEPARADO) -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="respaldos">
+              <fieldset class="xp-groupbox xp-form-container mb-0">
+                <legend>Respaldo y Restablecimiento</legend>
+                <div class="flex flex-wrap gap-1 no-print">
+                  <button type="button" class="btn btn-outline" id="btnExportBackup">Descargar JSON</button>
+                  <label class="btn btn-outline" for="inputRestoreBackup" style="cursor:pointer;">Restaurar JSON</label>
+                  <input type="file" id="inputRestoreBackup" accept=".json,application/json" class="hidden">
+                  <button type="button" class="btn btn-danger" id="btnResetDemo">Restablecer Demo</button>
+                </div>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 5: BITÁCORA / HISTORIAL DE AUDITORÍA -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="bitacora">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Bitácora de Auditoría (RF-20)</h2>
+                </div>
+                <div class="card-body compact">
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Fecha</th>
+                          <th>Usuario</th>
+                          <th>Módulo</th>
+                          <th>Acción</th>
+                          <th class="no-print">Detalle</th>
+                        </tr>
+                      </thead>
+                      <tbody id="auditTableBody"></tbody>
+                    </table>
                   </div>
                 </div>
-                <button type="submit" class="btn btn-eco btn-block mt-2">Guardar configuración</button>
-              </form>
-            </div>
+              </div>
+            </section>
           </div>
-        </section>
-
-        <!-- Directorio de Usuarios -->
-        <section class="card mb-3">
-          <div class="card-header">
-            <h2 class="card-title">👥 Usuarios Registrados (RF-02)</h2>
-          </div>
-          <div class="card-body compact">
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Correo</th>
-                    <th>Rol</th>
-                    <th>Protección</th>
-                    <th>Estado</th>
-                    <th class="no-print">Acción</th>
-                  </tr>
-                </thead>
-                <tbody id="usersTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Bitácora de Auditoría (RF-20) -->
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">📜 Bitácora de Modificaciones Importantes (RF-20)</h2>
-            <span class="badge badge-neutral" id="auditCountBadge"></span>
-          </div>
-          <div class="card-body compact">
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Fecha y hora</th>
-                    <th>Usuario</th>
-                    <th>Rol</th>
-                    <th>Módulo</th>
-                    <th>Acción</th>
-                    <th>Detalle</th>
-                  </tr>
-                </thead>
-                <tbody id="auditTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <div id="appFooter"></div>
+        </main>
+      </div>
     </div>
+
+    <div id="appStatusbar"></div>
   </div>
+
+  <div id="appFooter"></div>
 
   <script src="../js/runtime-env.js"></script>
   <script src="../js/config.js"></script>

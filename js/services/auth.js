@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SIMCRA - Servicio de Autenticación y Control de Roles (RF-01, RF-02)
+   Gota-0 (SIMCRA) - Servicio de Autenticación y Control de Roles (RF-01, RF-02)
    ========================================================================== */
 
 (function (global) {
@@ -21,13 +21,29 @@
       return SIMCRA.config.ROLES[rol] || null;
     },
 
+    /**
+     * Valida que la sesión HttpOnly siga activa en el servidor (en modo API).
+     */
+    verifySession: async function () {
+      if (!SIMCRA.repo.isApiMode()) {
+        return this.getCurrentUser();
+      }
+      try {
+        const user = await SIMCRA.repo.request('/auth/me');
+        global.localStorage.setItem(SIMCRA.config.SESSION_KEY, JSON.stringify(user));
+        return user;
+      } catch (e) {
+        global.localStorage.removeItem(SIMCRA.config.SESSION_KEY);
+        return null;
+      }
+    },
+
     login: async function (correo, contrasena) {
       const normalized = String(correo || '').trim().toLowerCase();
       if (!normalized || !contrasena) {
         throw new Error('Ingresa tu correo institucional y contraseña.');
       }
 
-      // En modo API (PostgreSQL), la verificación se realiza en el servidor sin exponer hashes
       if (SIMCRA.repo.isApiMode()) {
         const sessionUser = await SIMCRA.repo.request('/auth/login', {
           method: 'POST',
@@ -66,8 +82,14 @@
 
     logout: async function () {
       const user = this.getCurrentUser();
-      if (user) {
-        await SIMCRA.repo.logAudit('Sesión', 'LOGOUT', 'Cierre de sesión de usuario.', user);
+      try {
+        if (SIMCRA.repo.isApiMode()) {
+          await SIMCRA.repo.request('/auth/logout', { method: 'POST' });
+        } else if (user) {
+          await SIMCRA.repo.logAudit('Sesión', 'LOGOUT', 'Cierre de sesión de usuario.', user);
+        }
+      } catch (e) {
+        // Ignorar errores de red al cerrar sesión
       }
       global.localStorage.removeItem(SIMCRA.config.SESSION_KEY);
       global.location.href = 'login.html';

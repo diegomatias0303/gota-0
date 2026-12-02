@@ -1,15 +1,15 @@
 /* ==========================================================================
-   Gota-0 (SIMCRA) - Tokens de Diseño Windows XP Luna (Azul Clásico)
-   Estética colorida, luminosa, táctil y concisa inspirada en Windows XP
-   Plantel: CBTis 166
+   Gota-0 (SIMCRA) - Tokens de Diseño Retro 2000s + Windows XP Luna / IE 6
+   Estética auténtica de portal web 2001–2005 sobre escritorio Windows XP
+   Plantel: CBTis No. 166
    ========================================================================== */
 
 :root {
-  /* Paleta Windows XP Luna Blue */
-  --xp-title-top: #3f93ff;
-  --xp-title-mid: #0058e6;
-  --xp-title-bot: #0043c4;
-  --xp-title-border: #001c88;
+  /* Paleta Windows XP Luna + Portal Web 2000s */
+  --xp-title-top: #3d95ff;
+  --xp-title-mid: #0055e5;
+  --xp-title-bot: #0038b8;
+  --xp-title-border: #00137f;
 
   --xp-taskbar-top: #3168d5;
   --xp-taskbar-hi: #4993e6;
@@ -20,94 +20,110 @@
   --xp-tray-mid: #0f87df;
   --xp-tray-bot: #0b6bc2;
 
-  --xp-start-top: #7cd456;
-  --xp-start-mid: #3f9e26;
-  --xp-start-bot: #277315;
-  --xp-start-border: #1e5910;
+  --xp-start-top: #82dc5b;
+  --xp-start-mid: #3c9b22;
+  --xp-start-bot: #256f12;
+  --xp-start-border: #174c0a;
 
   --xp-sidebar-top: #7ba2e7;
-  --xp-sidebar-bot: #6375d6;
+  --xp-sidebar-bot: #5c70d6;
   --xp-pane-bg: #d6dff7;
   --xp-pane-header-top: #ffffff;
-  --xp-pane-header-bot: #c6d3f7;
-  --xp-pane-link: #215dc6;
-  --xp-pane-link-hover: #428eff;
+  --xp-pane-header-bot: #c3d1f7;
+  --xp-pane-link: #003399;
+  --xp-pane-link-hover: #ff6600;
 
-  /* Superficies Luna Beige & Blancos Nítidos */
+  /* Superficies Clásicas Windows 2000/XP Dialog Beige & Plateado 3D */
   --xp-beige: #ece9d8;
   --xp-beige-light: #f6f4ec;
   --xp-beige-dark: #d4d0c8;
-  --xp-beige-border: #aca899;
+  --xp-beige-border: #808080;
+  --xp-bevel-light: #ffffff;
+  --xp-bevel-mid: #dfdfdf;
+  --xp-bevel-dark: #808080;
+  --xp-bevel-deep: #404040;
 
-  --xp-sky-soft: #eef5ff;
-  --xp-sky-tint: #dceaff;
-  --xp-sky-border: #7f9db9;
-  --xp-gold-hover: #f7b733;
-  --xp-balloon-bg: #ffffe1;
+  /* Colores Web 2000s Portal */
+  --retro-navy: #002060;
+  --retro-royal: #003399;
+  --retro-cobalt: #0054e3;
+  --retro-aqua: #0099cc;
+  --retro-sky: #dcebff;
+  --retro-sky-border: #7f9db9;
+  --retro-yellow: #ffffcc;
+  --retro-balloon: #ffffe1;
+  --retro-orange: #ff9900;
+  --retro-gold: #ffcc33;
+  --retro-lcd-bg: #081210;
+  --retro-lcd-fg: #33ff66;
 
-  /* Tokens Semánticos (Compatibles con todo el sistema) */
-  --color-navy-950: #00237a;
+  /* Tokens Semánticos */
+  --color-navy-950: #001a5c;
   --color-navy-900: #003399;
   --color-navy-800: #0c47b8;
   --color-navy-700: #215dc6;
 
-  --color-primary: #1f75e8;
-  --color-primary-hover: #0d5cc7;
-  --color-primary-light: #dbeafe;
-  --color-primary-soft: #edf5ff;
-  --color-accent: #38a8ff;
+  --color-primary: #0054e3;
+  --color-primary-hover: #003db3;
+  --color-primary-light: #d6e8ff;
+  --color-primary-soft: #eef5ff;
+  --color-accent: #0099ff;
 
-  --color-eco: #3a9d23;
-  --color-eco-hover: #2d8019;
-  --color-eco-light: #dff6d6;
+  --color-eco: #2f8e1a;
+  --color-eco-hover: #216d10;
+  --color-eco-light: #dcf5d2;
 
-  --color-warning: #d98200;
-  --color-warning-light: #fff4cc;
+  --color-warning: #cc7700;
+  --color-warning-light: #fff3c4;
 
-  --color-danger: #d9361e;
-  --color-danger-hover: #b8240e;
-  --color-danger-light: #ffe3de;
+  --color-danger: #cc2914;
+  --color-danger-hover: #a61c0a;
+  --color-danger-light: #ffe0da;
 
-  --color-info: #1f75e8;
+  --color-info: #0054e3;
   --color-info-light: #dceeff;
 
   /* Superficies y Neutros */
   --bg-body: #ece9d8;
   --bg-surface: #ffffff;
-  --bg-subtle: #f5f4ee;
-  --bg-muted: #e2dfd0;
+  --bg-subtle: #f4f2e8;
+  --bg-muted: #dedad0;
 
-  --text-primary: #141c2b;
-  --text-secondary: #3f4b61;
-  --text-muted: #5c687e;
+  --text-primary: #000000;
+  --text-secondary: #333344;
+  --text-muted: #555566;
   --text-inverse: #ffffff;
 
-  --border-color: #b8c7dc;
-  --border-strong: #7f9db9;
+  --border-color: #9ab3d5;
+  --border-strong: #6e88ad;
 
-  /* Tipografía auténtica de Windows XP */
-  --font-display: "Trebuchet MS", "Tahoma", "Segoe UI", Verdana, sans-serif;
-  --font-sans: "Tahoma", "Segoe UI", Verdana, Arial, sans-serif;
-  --font-mono: "Lucida Console", Consolas, "Courier New", monospace;
+  /* Tipografía Auténtica 2000s / Windows XP */
+  --font-display: "Trebuchet MS", "Verdana", "Tahoma", Arial, sans-serif;
+  --font-sans: "Tahoma", "Verdana", "MS Sans Serif", Arial, sans-serif;
+  --font-mono: "Courier New", "Lucida Console", monospace;
 
   /* Dimensiones */
-  --sidebar-width: 244px;
+  --sidebar-width: 214px;
   --topbar-height: 76px;
-  --taskbar-height: 38px;
+  --taskbar-height: 34px;
 
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
+  /* Esquinas nítidas retro (sin bordes ultra-redondeados modernos) */
+  --radius-sm: 0px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 6px;
   --radius-full: 9999px;
 
-  /* Sombras nítidas tipo escritorio XP */
-  --shadow-xs: 0 1px 2px rgba(0, 32, 96, 0.1);
-  --shadow-sm: 1px 2px 4px rgba(0, 32, 96, 0.14);
-  --shadow-md: 2px 4px 10px rgba(0, 28, 86, 0.2);
-  --shadow-lg: 3px 6px 18px rgba(0, 20, 68, 0.3);
+  /* Biseles 3D clásicos de Windows 98/2000/XP */
+  --bevel-raised: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080, inset 2px 2px 0 #f4f2ea, inset -2px -2px 0 #aca899;
+  --bevel-sunken: inset 1px 1px 0 #7f9db9, inset -1px -1px 0 #ffffff;
+  --bevel-window: 2px 2px 0 rgba(0, 18, 64, 0.35);
 
-  /* Transiciones rápidas y precisas */
-  --transition-fast: 0.12s ease;
-  --transition-normal: 0.2s ease;
+  --shadow-xs: 1px 1px 0 rgba(0, 24, 72, 0.22);
+  --shadow-sm: 2px 2px 0 rgba(0, 24, 72, 0.25);
+  --shadow-md: 3px 3px 0 rgba(0, 18, 64, 0.32);
+  --shadow-lg: 4px 5px 0 rgba(0, 14, 52, 0.42);
+
+  --transition-fast: 0.08s linear;
+  --transition-normal: 0.14s ease;
 }

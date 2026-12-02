@@ -11,168 +11,192 @@
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/hydraulic-map.css">
 </head>
-<body>
-  <div class="app-shell">
-    <div id="appSidebar"></div>
-    <div class="app-main">
-      <div id="appTopbar"></div>
+<body class="xp-desktop">
+  <div class="xp-window-frame">
+    <div id="appTopbar"></div>
 
-      <main class="page-content">
-        <div class="page-header">
-          <div>
-            <h1>Cisternas y Tinacos del Plantel</h1>
-            <p>Monitoreo de las 2 cisternas (50,000 L y 35,000 L) y los 8 tinacos de 1,200 L distribuidos en los 4 edificios (RF-03, RF-04, RF-12).</p>
-          </div>
-          <div class="tab-pills no-print" id="depositFilterTabs">
-            <button type="button" class="tab-pill active" data-dep-tab="todos">Todos (10)</button>
-            <button type="button" class="tab-pill" data-dep-tab="Cisterna">Cisternas (2 · 85,000 L)</button>
-            <button type="button" class="tab-pill" data-dep-tab="Tinaco">Tinacos (8 · 9,600 L)</button>
-          </div>
-        </div>
+    <div class="xp-window-body">
+      <div id="appSidebar"></div>
 
-        <!-- KPIs de Almacenamiento -->
-        <section class="grid grid-kpi mb-3" id="storageKpiGrid"></section>
-
-        <!-- Sección de Cisternas Principales -->
-        <section class="card mb-3" id="sectionCisternas">
-          <div class="card-header">
-            <h2 class="card-title">💧 Cisternas Subterráneas (50,000 L y 35,000 L)</h2>
-            <span class="badge badge-primary" id="badgeCapCisternas">85,000 L</span>
-          </div>
-          <div class="card-body">
-            <div class="grid grid-2" id="cisternCardsGrid"></div>
-          </div>
-        </section>
-
-        <!-- Sección de 8 Tinacos agrupados en 4 Edificios -->
-        <section class="card mb-3" id="sectionTinacos">
-          <div class="card-header">
-            <h2 class="card-title">🏫 Tinacos por Edificio (8 Tinacos de 1,200 L · 2 por edificio)</h2>
-            <span class="badge badge-eco" id="badgeCapTinacos">9,600 L</span>
-          </div>
-          <div class="card-body">
-            <div class="grid grid-2" id="tinacosByBuildingGrid"></div>
-          </div>
-        </section>
-
-        <!-- Formularios (solo roles con permiso) -->
-        <section class="grid grid-2 mb-3" id="cisternFormsSection">
-          <div class="card" id="cardReadingForm">
-            <div class="card-header">
-              <h2 class="card-title">📏 Registrar Lectura de Nivel (HU-02)</h2>
+      <div class="app-main">
+        <main class="page-content">
+          <div class="page-header">
+            <div>
+              <h1>Cisternas y Tinacos</h1>
             </div>
-            <div class="card-body">
-              <form id="readingForm">
-                <div class="form-grid">
-                  <div class="form-group">
-                    <label class="form-label" for="lectCisterna">Depósito (Cisterna o Tinaco) <span class="req">*</span></label>
-                    <select id="lectCisterna" class="form-control" required></select>
+          </div>
+
+          <div class="xp-tabs-shell" id="cisternasTabs">
+            <div class="xp-tabs-bar no-print" role="tablist" aria-label="Secciones de Cisternas y Tinacos">
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="resumen" data-xp-label="Resumen (%)">
+                Resumen (%)
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="cisternas" data-xp-label="Cisternas">
+                Cisternas <span class="xp-tab-badge" id="tabBadgeCisternas">2</span>
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="tinacos" data-xp-label="Tinacos">
+                Tinacos <span class="xp-tab-badge" id="tabBadgeTinacos">8</span>
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" id="tabBtnLectura" data-xp-tab="lectura" data-xp-label="Capturar Lectura">
+                + Lectura
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" id="tabBtnNuevoDep" data-xp-tab="nuevo" data-xp-label="Nuevo Depósito">
+                + Depósito
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="historial" data-xp-label="Historial de Lecturas">
+                Historial Lecturas <span class="xp-tab-badge" id="tabBadgeLecturas">0</span>
+              </button>
+            </div>
+
+            <!-- SECCIÓN 1: RESUMEN (SOLO DATOS / %) -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="resumen">
+              <fieldset class="xp-groupbox mb-0">
+                <legend>Almacenamiento General · Clic para Abrir</legend>
+                <div class="grid grid-kpi" id="storageKpiGrid"></div>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 2: CISTERNAS PRINCIPALES -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="cisternas">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Cisternas Subterráneas</h2>
+                  <span class="badge badge-primary" id="badgeCapCisternas">—</span>
+                </div>
+                <div class="card-body">
+                  <div class="grid grid-2" id="cisternCardsGrid"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- SECCIÓN 3: TINACOS POR EDIFICIO -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="tinacos">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Tinacos por Edificio (1,200 L)</h2>
+                  <span class="badge badge-eco" id="badgeCapTinacos">—</span>
+                </div>
+                <div class="card-body">
+                  <div class="grid grid-2" id="tinacosByBuildingGrid"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- SECCIÓN 4: CAPTURAR LECTURA -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="lectura">
+              <fieldset class="xp-groupbox xp-form-container mb-0" id="cardReadingForm">
+                <legend>Registrar Lectura de Nivel (HU-02)</legend>
+                <form id="readingForm">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="lectCisterna">Depósito <span class="req">*</span></label>
+                      <select id="lectCisterna" class="form-control" required></select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="lectFecha">Fecha y hora <span class="req">*</span></label>
+                      <input type="datetime-local" id="lectFecha" class="form-control" required>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="lectNivel">Nivel (%): <strong id="lectNivelLabel">50%</strong> <span class="req">*</span></label>
+                      <input type="range" id="lectNivelRange" min="0" max="100" value="50" style="width:100%;">
+                      <input type="number" id="lectNivel" class="form-control mt-1" min="0" max="100" value="50" required>
+                      <span class="form-help" id="lectLitrosPreview">—</span>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="lectObs">Observaciones</label>
+                      <input type="text" id="lectObs" class="form-control" placeholder="Notas de la medición">
+                    </div>
                   </div>
-                  <div class="form-group">
-                    <label class="form-label" for="lectFecha">Fecha y hora <span class="req">*</span></label>
-                    <input type="datetime-local" id="lectFecha" class="form-control" required>
+                  <button type="submit" class="btn btn-primary btn-block mt-2">Guardar Lectura</button>
+                </form>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 5: NUEVO DEPÓSITO -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="nuevo">
+              <fieldset class="xp-groupbox xp-form-container mb-0" id="cardCisternForm">
+                <legend>Alta de Nuevo Depósito (RF-03)</legend>
+                <form id="cisternForm">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="cisTipo">Tipo <span class="req">*</span></label>
+                      <select id="cisTipo" class="form-control">
+                        <option value="Cisterna">Cisterna</option>
+                        <option value="Tinaco">Tinaco</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cisEdificio">Edificio <span class="req">*</span></label>
+                      <select id="cisEdificio" class="form-control">
+                        <option value="General">General</option>
+                        <option value="Edificio A">Edificio A</option>
+                        <option value="Edificio B">Edificio B</option>
+                        <option value="Edificio C">Edificio C</option>
+                        <option value="Edificio D">Edificio D</option>
+                      </select>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="cisNombre">Nombre <span class="req">*</span></label>
+                      <input type="text" id="cisNombre" class="form-control" placeholder="Ej. Tinaco D-3" required>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="cisUbicacion">Ubicación <span class="req">*</span></label>
+                      <input type="text" id="cisUbicacion" class="form-control" placeholder="Ej. Azotea Edificio C" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cisCapacidad">Capacidad (L) <span class="req">*</span></label>
+                      <input type="number" id="cisCapacidad" class="form-control" min="200" step="100" value="1200" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cisEstado">Estado</label>
+                      <select id="cisEstado" class="form-control">
+                        <option value="Activa">Activa</option>
+                        <option value="Mantenimiento">Mantenimiento</option>
+                        <option value="Inactiva">Inactiva</option>
+                      </select>
+                    </div>
                   </div>
-                  <div class="form-group full">
-                    <label class="form-label" for="lectNivel">Nivel medido (%): <strong id="lectNivelLabel">50%</strong> <span class="req">*</span></label>
-                    <input type="range" id="lectNivelRange" min="0" max="100" value="50" style="width:100%;">
-                    <input type="number" id="lectNivel" class="form-control mt-1" min="0" max="100" value="50" required>
-                    <span class="form-help" id="lectLitrosPreview">Equivalente estimado: —</span>
-                  </div>
-                  <div class="form-group full">
-                    <label class="form-label" for="lectObs">Observaciones</label>
-                    <input type="text" id="lectObs" class="form-control" placeholder="Ej. Revisión turno matutino, flotador en buen estado">
+                  <button type="submit" class="btn btn-eco btn-block mt-2">Agregar Depósito</button>
+                </form>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 6: HISTORIAL DE LECTURAS (SEPARADO) -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="historial">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Historial de Lecturas de Nivel</h2>
+                  <select id="filterLectCisterna" class="form-control" style="width:auto;">
+                    <option value="">Todos los depósitos</option>
+                  </select>
+                </div>
+                <div class="card-body compact">
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Fecha</th>
+                          <th>Depósito</th>
+                          <th>Nivel (%)</th>
+                          <th class="text-right">Volumen</th>
+                          <th class="no-print">Detalle</th>
+                        </tr>
+                      </thead>
+                      <tbody id="readingsTableBody"></tbody>
+                    </table>
                   </div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block mt-2">Guardar lectura de nivel</button>
-              </form>
-            </div>
+              </div>
+            </section>
           </div>
-
-          <div class="card" id="cardCisternForm">
-            <div class="card-header">
-              <h2 class="card-title">🏗️ Registrar Nuevo Depósito (RF-03)</h2>
-            </div>
-            <div class="card-body">
-              <form id="cisternForm">
-                <div class="form-grid">
-                  <div class="form-group">
-                    <label class="form-label" for="cisTipo">Tipo <span class="req">*</span></label>
-                    <select id="cisTipo" class="form-control">
-                      <option value="Cisterna">Cisterna</option>
-                      <option value="Tinaco">Tinaco</option>
-                    </select>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cisEdificio">Edificio / Zona <span class="req">*</span></label>
-                    <select id="cisEdificio" class="form-control">
-                      <option value="General">General (Patio / Red Principal)</option>
-                      <option value="Edificio A">Edificio A</option>
-                      <option value="Edificio B">Edificio B</option>
-                      <option value="Edificio C">Edificio C</option>
-                      <option value="Edificio D">Edificio D</option>
-                    </select>
-                  </div>
-                  <div class="form-group full">
-                    <label class="form-label" for="cisNombre">Nombre del depósito <span class="req">*</span></label>
-                    <input type="text" id="cisNombre" class="form-control" placeholder="Ej. Tinaco D-3 o Cisterna Auxiliar" required>
-                  </div>
-                  <div class="form-group full">
-                    <label class="form-label" for="cisUbicacion">Ubicación exacta <span class="req">*</span></label>
-                    <input type="text" id="cisUbicacion" class="form-control" placeholder="Ej. Azotea Edificio C" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cisCapacidad">Capacidad (Litros) <span class="req">*</span></label>
-                    <input type="number" id="cisCapacidad" class="form-control" min="200" step="100" value="1200" required>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cisEstado">Estado</label>
-                    <select id="cisEstado" class="form-control">
-                      <option value="Activa">Activa</option>
-                      <option value="Mantenimiento">Mantenimiento</option>
-                      <option value="Inactiva">Inactiva</option>
-                    </select>
-                  </div>
-                </div>
-                <button type="submit" class="btn btn-eco btn-block mt-2">Agregar depósito</button>
-              </form>
-            </div>
-          </div>
-        </section>
-
-        <!-- Historial de lecturas (RF-15) -->
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">📋 Historial de Lecturas de Nivel</h2>
-            <div class="flex gap-1 items-center">
-              <select id="filterLectCisterna" class="form-control" style="width:auto;padding:.38rem .65rem;font-size:.84rem;">
-                <option value="">Todos los depósitos</option>
-              </select>
-            </div>
-          </div>
-          <div class="card-body compact">
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Fecha y hora</th>
-                    <th>Depósito</th>
-                    <th>Tipo / Edificio</th>
-                    <th>Nivel (%)</th>
-                    <th>Volumen aprox.</th>
-                    <th>Registró</th>
-                    <th>Observaciones</th>
-                  </tr>
-                </thead>
-                <tbody id="readingsTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <div id="appFooter"></div>
+        </main>
+      </div>
     </div>
+
+    <div id="appStatusbar"></div>
   </div>
+
+  <div id="appFooter"></div>
 
   <script src="../js/runtime-env.js"></script>
   <script src="../js/config.js"></script>

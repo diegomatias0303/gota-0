@@ -143,11 +143,16 @@
       const capTinacos = tinacos.reduce(function (s, t) { return s + (Number(t.capacidad) || 0); }, 0);
       const dispTinacos = tinacos.reduce(function (s, t) { return s + (Number(t.litrosDisponibles) || 0); }, 0);
 
-      const edificiosNames = (SIMCRA.config && SIMCRA.config.EDIFICIOS) || ['Edificio A', 'Edificio B', 'Edificio C', 'Edificio D'];
+      const edificiosNames = ((SIMCRA.config && SIMCRA.config.EDIFICIOS) || ['Edificio A', 'Edificio B', 'Edificio C', 'Edificio D']).slice();
+      // Incluir cualquier otro edificio/zona donde se hayan dado de alta tinacos (ej. General)
+      tinacos.forEach(function (t) {
+        const ed = t.edificio || 'General';
+        if (edificiosNames.indexOf(ed) === -1) edificiosNames.push(ed);
+      });
       const fugasActivas = (snapshot.fugas || []).filter(function (f) { return f.estado !== 'Atendida'; });
 
       const edificios = edificiosNames.map(function (edName, idx) {
-        const tList = tinacos.filter(function (t) { return t.edificio === edName; });
+        const tList = tinacos.filter(function (t) { return (t.edificio || 'General') === edName; });
         const fList = fugasActivas.filter(function (f) {
           return f.edificio === edName || String(f.ubicacion || '').indexOf(edName) !== -1;
         });
@@ -155,7 +160,7 @@
         const disp = tList.reduce(function (s, t) { return s + (Number(t.litrosDisponibles) || 0); }, 0);
         return {
           nombre: edName,
-          cisternaOrigen: idx < 2 ? 'Cisterna Principal (50k)' : 'Cisterna Secundaria (35k)',
+          cisternaOrigen: idx < 2 ? 'Cisterna Principal (50k)' : (idx < 4 ? 'Cisterna Secundaria (35k)' : 'Red General del Plantel'),
           tinacos: tList,
           fugasActivas: fList,
           capacidad: cap,

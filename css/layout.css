@@ -1,41 +1,70 @@
 /* ==========================================================================
-   Gota-0 - Layout Windows XP Luna
-   Barra de título azul, Panel de Tareas Explorer, Barra de Tareas y Menú Inicio
+   Gota-0 - Escritorio Windows XP Bliss + Ventana Internet Explorer 6 / Portal 2000s
+   Marco Azul Luna 3D, Menú IE6, Toolbar Estándar, Barra de Dirección con Globo,
+   Banner Portal 2000s con Contador LCD y Marquee, Panel Lateral Clásico,
+   Badges 88x31 y Barra de Tareas Windows XP Luna
    ========================================================================== */
 
-.app-shell {
-  display: flex;
+/* Fondo de Escritorio Windows XP "Bliss" con textura retro de puntos */
+body.xp-desktop {
+  margin: 0;
+  padding: 8px 10px calc(var(--taskbar-height) + 10px);
   min-height: 100vh;
-  background: var(--xp-beige);
+  background-color: #2c6cd4;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d56c4'/%3E%3Cstop offset='42%25' stop-color='%235da4f5'/%3E%3Cstop offset='66%25' stop-color='%23b9dfff'/%3E%3Cstop offset='100%25' stop-color='%23d8eeff'/%3E%3C/linearGradient%3E%3ClinearGradient id='hillBack' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%236cc438'/%3E%3Cstop offset='100%25' stop-color='%233d8e1a'/%3E%3C/linearGradient%3E%3ClinearGradient id='hillFront' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2388d948'/%3E%3Cstop offset='55%25' stop-color='%2356ad24'/%3E%3Cstop offset='100%25' stop-color='%232f7a12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23sky)'/%3E%3Cellipse cx='260' cy='180' rx='220' ry='50' fill='%23ffffff' fill-opacity='0.35'/%3E%3Cellipse cx='1120' cy='150' rx='280' ry='60' fill='%23ffffff' fill-opacity='0.3'/%3E%3Cpath d='M0 570 Q340 465 720 540 T1440 505 L1440 900 L0 900 Z' fill='url(%23hillBack)'/%3E%3Cpath d='M0 645 Q420 515 860 615 T1440 585 L1440 900 L0 900 Z' fill='url(%23hillFront)'/%3E%3C/svg%3E");
+  background-size: 4px 4px, cover;
+  background-attachment: fixed;
+  background-position: top left, center;
 }
 
 /* ==========================================================================
-   Barra de Título XP + Barra de Direcciones (Topbar)
+   Ventana Principal de Internet Explorer 6 en Windows XP Luna
    ========================================================================== */
+.xp-window-frame {
+  max-width: 1320px;
+  margin: 0 auto;
+  min-height: calc(100vh - var(--taskbar-height) - 18px);
+  display: flex;
+  flex-direction: column;
+  background: var(--xp-beige);
+  border: 3px solid #0054e3;
+  border-top-width: 0;
+  border-radius: 8px 8px 0 0;
+  box-shadow:
+    0 0 0 1px #001c80,
+    5px 6px 0 rgba(0, 14, 52, 0.42),
+    inset 1px 0 0 #66aaff,
+    inset -1px 0 0 #0035a0;
+  overflow: clip;
+}
+
 .topbar-wrap {
   position: sticky;
   top: 0;
-  z-index: 32;
+  z-index: 35;
 }
 
-/* Franja superior: Barra de Título clásica Windows XP Luna */
+/* 1. Barra de Título Clásica Windows XP Luna */
 .xp-titlebar {
-  height: 34px;
-  padding: 0 0.55rem 0 0.7rem;
+  height: 30px;
+  padding: 0 5px 0 8px;
   background: linear-gradient(
     180deg,
-    #4096ff 0%,
-    #1f72ee 12%,
+    #3f96ff 0%,
+    #1c6feb 12%,
     #0054e3 50%,
-    #0047cc 88%,
-    #0037a8 100%
+    #0044c7 88%,
+    #0032a0 100%
   );
-  border-bottom: 1px solid #002387;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  border-bottom: 1px solid #001d7a;
+  border-radius: 5px 5px 0 0;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.45);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
+  gap: 0.5rem;
   color: #ffffff;
   user-select: none;
 }
@@ -43,24 +72,22 @@
 .xp-titlebar-left {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   min-width: 0;
 }
 
 .xp-titlebar-icon {
-  width: 19px;
-  height: 19px;
-  border-radius: 4px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
-  box-shadow: 0 1px 2px rgba(0, 18, 70, 0.5);
 }
 
 .xp-titlebar-text {
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   font-weight: 700;
   color: #ffffff;
-  text-shadow: 1px 1px 0 rgba(0, 20, 82, 0.85);
+  text-shadow: 1px 1px 0 #00145c;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -69,18 +96,18 @@
 .xp-win-controls {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   flex-shrink: 0;
 }
 
 .xp-win-btn {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   border-radius: 3px;
   border: 1px solid #ffffff;
-  background: linear-gradient(180deg, #6db3ff 0%, #2474e5 48%, #1055c9 54%, #2478ec 100%);
+  background: linear-gradient(180deg, #74b8ff 0%, #2474e5 48%, #0e52c2 52%, #2478ec 100%);
   color: #ffffff;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
   line-height: 1;
   display: inline-flex;
@@ -88,474 +115,923 @@
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 1px rgba(0, 20, 75, 0.45);
-  transition: filter var(--transition-fast);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 1px 1px 0 #001c72;
 }
 
-.xp-win-btn:hover {
-  filter: brightness(1.13);
-}
-
-.xp-win-btn:active {
-  filter: brightness(0.92);
-  transform: translateY(1px);
-}
+.xp-win-btn:hover { filter: brightness(1.14); }
+.xp-win-btn:active { transform: translateY(1px); filter: brightness(0.92); }
 
 .xp-win-btn.xp-win-close {
-  background: linear-gradient(180deg, #f8927c 0%, #e44b2c 48%, #c7280e 54%, #df4225 100%);
-  border-color: #ffffff;
+  background: linear-gradient(180deg, #fa9580 0%, #e44b2c 48%, #c2240a 52%, #df4225 100%);
 }
 
-/* Franja secundaria: Barra de herramientas / Dirección de Windows Explorer */
-.topbar {
-  min-height: 42px;
-  background: linear-gradient(180deg, #f8f7f1 0%, #ece9d8 65%, #e2decb 100%);
+/* 2. Barra de Menú Clásica IE 6 con Globo Throbber a la derecha */
+.xp-menubar {
+  background: var(--xp-beige);
   border-bottom: 1px solid #aca899;
-  box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(0, 28, 86, 0.08);
+  box-shadow: inset 0 1px 0 #ffffff;
+  padding: 0 4px 0 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.35rem 1rem;
-  gap: 0.75rem;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  user-select: none;
+}
+
+.xp-menubar-items {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.xp-menu-wrap { position: relative; }
+
+.xp-menu-trigger {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 2px 7px;
+  font-size: 0.88rem;
+  color: #000000;
+  cursor: pointer;
+}
+
+.xp-menu-trigger:hover,
+.xp-menu-wrap.open .xp-menu-trigger {
+  background: #316ac5;
+  color: #ffffff;
+}
+
+.xp-menu-dropdown {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 100%;
+  min-width: 215px;
+  background: #ffffff;
+  border: 2px outset #d4d0c8;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  padding: 2px;
+  z-index: 65;
+}
+
+.xp-menu-wrap.open .xp-menu-dropdown { display: block; }
+
+.xp-menu-action {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  font-size: 0.86rem;
+  color: #000000;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+}
+
+.xp-menu-action:hover {
+  background: #316ac5;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.xp-menu-sep {
+  height: 1px;
+  background: #aca899;
+  margin: 3px 4px;
+}
+
+/* Clásico cuadrito Throbber de Internet Explorer 6 */
+.ie-throbber {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  background: linear-gradient(180deg, #0b245c 0%, #1a4ba8 50%, #091d4a 100%);
+  border: 2px inset #ffffff;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ie-throbber-dot {
+  width: 9px;
+  height: 9px;
+  background: #33ff66;
+  border: 1px solid #004411;
+  box-shadow: 0 0 4px #33ff66;
+}
+
+/* 3. Barra de Herramientas Estándar IE 6 */
+.xp-toolbar {
+  background: linear-gradient(180deg, #f8f6ee 0%, #ece9d8 60%, #e0dcc8 100%);
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid #aca899;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.xp-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.xp-tb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #000000;
+  font-size: 0.85rem;
+  font-weight: 400;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.xp-tb-btn:hover {
+  background: #f6f4ec;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  color: #003399;
+  text-decoration: none;
+}
+
+.xp-tb-btn:active {
+  background: #dedad0;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+.xp-tb-orb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  color: #ffffff;
+  background: linear-gradient(180deg, #85e05e 0%, #3a9d23 65%, #226b10 100%);
+  border: 1px solid #164c0a;
+}
+
+.xp-tb-sep {
+  width: 2px;
+  height: 22px;
+  border-left: 1px solid #aca899;
+  border-right: 1px solid #ffffff;
+  margin: 0 3px;
+}
+
+/* 4. Barra de Dirección IE 6 */
+.topbar {
+  min-height: 30px;
+  background: var(--xp-beige);
+  border-top: 1px solid #ffffff;
+  border-bottom: 2px groove #d4d0c8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 6px;
+  gap: 6px;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 5px;
   min-width: 0;
   flex: 1;
 }
 
 .menu-toggle {
   display: none;
-  background: linear-gradient(180deg, #74c752 0%, #3e9d26 55%, #2f8319 100%);
-  border: 1px solid #1e5910;
-  border-radius: 3px;
+  background: linear-gradient(180deg, #74c752 0%, #3a9d23 100%);
+  border: 2px outset #8ee06b;
   width: 26px;
-  height: 24px;
+  height: 22px;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   color: #ffffff;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 700;
   flex-shrink: 0;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .xp-address-label {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  font-weight: 600;
+  font-size: 0.84rem;
+  color: #333333;
   flex-shrink: 0;
 }
 
 .xp-address-bar {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 5px;
   background: #ffffff;
-  border: 1px solid var(--xp-sky-border);
-  border-radius: 2px;
-  padding: 0.22rem 0.6rem;
+  border: 2px inset #d4d0c8;
+  padding: 2px 6px;
   min-width: 0;
   flex: 1;
-  max-width: 680px;
-  box-shadow: inset 1px 1px 2px rgba(0, 32, 96, 0.08);
+  font-family: var(--font-sans);
 }
 
 .xp-address-path {
-  font-size: 0.8rem;
-  color: var(--text-primary);
-  font-weight: 700;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.xp-address-sub {
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  font-size: 0.85rem;
+  color: #000000;
+  font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
+}
+
+.xp-go-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #000000;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.xp-go-btn:hover {
+  background: #f6f4ec;
+  border: 1px outset #ffffff;
+}
+
+.xp-go-arrow {
+  width: 17px;
+  height: 17px;
+  background: linear-gradient(180deg, #7ed957 0%, #2f8b19 100%);
+  border: 1px solid #164c0a;
+  color: #ffffff;
+  font-size: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 5px;
   flex-shrink: 0;
 }
 
 .db-mode-chip {
-  font-size: 0.74rem;
-  font-weight: 600;
-  padding: 0.24rem 0.6rem;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #ffffff 0%, #eef4fc 100%);
-  color: #164085;
-  border: 1px solid var(--xp-sky-border);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  background: #ffffff;
+  color: #003399;
+  border: 2px inset #d4d0c8;
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
-  box-shadow: inset 0 1px 0 #ffffff;
+  gap: 4px;
 }
 
 .db-mode-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #9df770, #3a9d23);
-  border: 1px solid #206311;
+  background: #2ab814;
+  border: 1px solid #135208;
 }
 
 .alerts-trigger {
-  position: relative;
-  background: linear-gradient(180deg, #ffffff 0%, #f4f2ea 50%, #e4e1d4 100%);
-  border: 1px solid #003c74;
-  border-radius: 3px;
-  height: 28px;
-  padding: 0 0.65rem;
+  background: linear-gradient(180deg, #ffffff 0%, #ece9d8 65%, #d6d2c2 100%);
+  border: 2px outset #ffffff;
+  outline: 1px solid #003c74;
+  height: 24px;
+  padding: 0 7px;
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
+  gap: 5px;
   cursor: pointer;
-  color: var(--text-primary);
+  color: #000000;
   font-weight: 700;
-  font-size: 0.78rem;
-  box-shadow: inset 0 1px 0 #ffffff;
-  transition: box-shadow var(--transition-fast), background var(--transition-fast);
+  font-size: 0.82rem;
 }
 
 .alerts-trigger:hover {
-  box-shadow: inset 0 0 0 2px var(--xp-gold-hover);
-  background: linear-gradient(180deg, #ffffff 0%, #fffbf0 50%, #f5ebd1 100%);
+  background: #ffffd4;
+  outline-color: #ff9900;
 }
 
 .alerts-count {
-  background: linear-gradient(180deg, #f36d53 0%, #d9361e 100%);
+  background: #cc2914;
   color: #ffffff;
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   font-weight: 700;
-  min-width: 19px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
-  border: 1px solid #961b0a;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid #6b0f04;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .alerts-count.zero {
-  background: linear-gradient(180deg, #6cc949 0%, #3a9d23 100%);
-  border-color: #216111;
+  background: #2f8e1a;
+  border-color: #164c0a;
 }
 
 /* ==========================================================================
-   Sidebar Lateral - Panel de Tareas de Windows XP Explorer
+   MASTHEAD RETRO DE PORTAL WEB DE LOS 2000 (Banner + Contador + Marquee)
    ========================================================================== */
+.retro-portal-banner {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(90deg, #001c64 0%, #0044b8 42%, #0077d4 75%, #0099cc 100%);
+  border-bottom: 3px solid #ff9900;
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #ffffff;
+}
+
+.retro-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.retro-banner-logo {
+  width: 42px;
+  height: 42px;
+  border: 2px outset #a6d4ff;
+  background: #002880;
+  flex-shrink: 0;
+}
+
+.retro-banner-title {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  text-shadow: 2px 2px 0 #001040;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.retro-banner-tag {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  background: #ffcc00;
+  color: #00184d;
+  border: 1px solid #7a5200;
+  text-shadow: none;
+}
+
+.retro-banner-sub {
+  font-size: 0.8rem;
+  color: #cfe8ff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+}
+
+.retro-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.retro-counter-box {
+  background: var(--retro-lcd-bg);
+  border: 2px inset #8cb4e6;
+  padding: 3px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.retro-counter-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #88ccaa;
+  text-transform: uppercase;
+}
+
+.retro-counter-digits {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.retro-digit {
+  display: inline-block;
+  width: 14px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--retro-lcd-fg);
+  background: #020806;
+  border: 1px solid #1e4230;
+  line-height: 1.25;
+}
+
+.retro-date-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: rgba(0, 16, 56, 0.55);
+  border: 1px solid #7ab5f5;
+  padding: 3px 8px;
+  color: #e6f4ff;
+}
+
+/* Clásica barra Marquee de noticias / telemetría de portales 2000s */
+.retro-marquee-bar {
+  background: #ffffcc;
+  border-bottom: 2px solid #003399;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.retro-marquee-bar:hover {
+  background: #fff4a3;
+}
+
+.retro-marquee-tag {
+  background: #cc2914;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0 8px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-right: 2px solid #003399;
+  letter-spacing: 0.05em;
+}
+
+.retro-marquee-tag.ok {
+  background: #2f8e1a;
+}
+
+.retro-marquee-viewport {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+
+.retro-marquee-track {
+  display: inline-block;
+  padding-left: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #001a5c;
+  animation: retroMarquee 32s linear infinite;
+}
+
+.retro-marquee-bar:hover .retro-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes retroMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ==========================================================================
+   Cuerpo de Ventana: Menú Izquierdo Portal 2000s/XP + Área Principal
+   ========================================================================== */
+.xp-window-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: #ffffff;
+}
+
 .sidebar {
   width: var(--sidebar-width);
-  background: linear-gradient(180deg, var(--xp-sidebar-top) 0%, #6b8ae0 50%, var(--xp-sidebar-bot) 100%);
-  color: var(--text-primary);
+  flex-shrink: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 2px,
+      transparent 2px,
+      transparent 4px
+    ),
+    linear-gradient(180deg, #749be6 0%, #5e77d6 55%, #4d62c4 100%);
+  color: #000000;
   display: flex;
   flex-direction: column;
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: var(--taskbar-height);
-  z-index: 40;
-  border-right: 1px solid #1644a8;
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.35), 2px 0 8px rgba(0, 28, 86, 0.16);
+  border-right: 2px groove #3b55a8;
   transition: transform var(--transition-normal);
 }
 
-/* Cabecera de marca estilo panel superior XP (alineada a barra título + dirección) */
-.sidebar-brand {
-  height: var(--topbar-height);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0 0.9rem;
-  background: linear-gradient(180deg, #4096ff 0%, #1c6fe8 38%, #0054e3 75%, #003fb8 100%);
-  border-bottom: 1px solid #002387;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  flex-shrink: 0;
-}
-
-.sidebar-brand img {
-  width: 36px;
-  height: 36px;
-  border-radius: 7px;
-  flex-shrink: 0;
-  box-shadow: 0 2px 5px rgba(0, 20, 72, 0.4);
-}
-
-.sidebar-brand-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.1;
-  color: #ffffff;
-  text-shadow: 1px 1px 0 rgba(0, 24, 86, 0.8);
-}
-
-.sidebar-brand-sub {
-  font-size: 0.72rem;
-  color: #dceeff;
-  font-weight: 600;
-}
-
-/* Contenedor de grupos de tareas Explorer */
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
-  padding: 0.7rem 0.65rem;
+  padding: 8px 7px;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 8px;
 }
 
+/* Portlets / Grupos de Tareas Windows XP + Portal 2000s */
 .xp-task-group {
-  border-radius: 5px 5px 3px 3px;
-  overflow: hidden;
-  box-shadow: 0 2px 4px rgba(0, 22, 82, 0.22);
+  border: 1px solid #002c88;
+  background: #d6dff7;
+  box-shadow: 2px 2px 0 rgba(0, 16, 62, 0.28);
 }
 
 .xp-task-header {
   width: 100%;
   border: none;
-  padding: 0.42rem 0.65rem;
-  background: linear-gradient(90deg, #ffffff 0%, #e5ecfc 62%, #c5d4f7 100%);
+  padding: 4px 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #dbe5fc 55%, #b8cbf5 100%);
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  color: #215dc6;
+  color: #002b85;
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   text-align: left;
-  border-bottom: 1px solid #b5c6ee;
+  border-bottom: 1px solid #8ea8e0;
 }
 
 .xp-task-group.featured .xp-task-header {
-  background: linear-gradient(90deg, #0058e6 0%, #2471e8 65%, #3d88f2 100%);
+  background: linear-gradient(180deg, #3c8fff 0%, #0054e3 55%, #003ab5 100%);
   color: #ffffff;
-  border-bottom-color: #164cb5;
-  text-shadow: 1px 1px 0 rgba(0, 24, 86, 0.6);
+  border-bottom-color: #00237a;
+  text-shadow: 1px 1px 0 #001860;
 }
 
 .xp-task-chevron {
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #ffffff 0%, #dbe5fb 100%);
-  border: 1px solid #8aa7e3;
-  color: #215dc6;
-  font-size: 0.62rem;
+  width: 16px;
+  height: 16px;
+  background: #eef4ff;
+  border: 1px outset #ffffff;
+  color: #003399;
+  font-size: 0.65rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--transition-fast);
   flex-shrink: 0;
 }
 
-.xp-task-group.collapsed .xp-task-chevron {
-  transform: rotate(180deg);
-}
+.xp-task-group.collapsed .xp-task-chevron { transform: rotate(180deg); }
 
 .xp-task-body {
-  background: var(--xp-pane-bg);
-  border: 1px solid #ffffff;
-  border-top: none;
-  padding: 0.42rem 0.4rem;
+  background: #edf2fc;
+  border-top: 1px solid #ffffff;
+  padding: 4px;
   display: flex;
   flex-direction: column;
-  gap: 0.16rem;
+  gap: 2px;
 }
 
-.xp-task-group.collapsed .xp-task-body {
-  display: none;
-}
+.xp-task-group.collapsed .xp-task-body { display: none; }
 
 .nav-link {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.42rem 0.55rem;
-  border-radius: 3px;
-  color: #1a4ea8;
-  font-size: 0.82rem;
-  font-weight: 600;
+  gap: 6px;
+  padding: 4px 6px;
+  color: #002c88;
+  font-size: 0.86rem;
+  font-weight: 700;
   text-decoration: none;
   border: 1px solid transparent;
-  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nav-link::before {
+  content: "▸";
+  color: #ff6600;
+  font-size: 0.78rem;
+  flex-shrink: 0;
 }
 
 .nav-link:hover {
-  background: #edf3ff;
-  border-color: #9cb9f0;
-  color: #003ca8;
+  background: #ffffcc;
+  border: 1px solid #ff9900;
+  color: #cc4400;
   text-decoration: underline;
 }
 
 .nav-link.active {
-  background: linear-gradient(180deg, #3c92ff 0%, #1d6de4 55%, #1158cc 100%);
-  border-color: #0c44a8;
+  background: #0054e3;
+  border: 1px solid #002875;
   color: #ffffff;
-  font-weight: 700;
   text-decoration: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 26, 86, 0.25);
+}
+
+.nav-link.active::before {
+  color: #ffcc33;
 }
 
 .nav-link-icon {
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 0.92rem;
+  display: none;
 }
 
 .nav-badge {
   margin-left: auto;
-  font-size: 0.69rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 0.06rem 0.44rem;
-  border-radius: 9px;
-  background: linear-gradient(180deg, #f36d53 0%, #d9361e 100%);
-  border: 1px solid #961b0a;
+  padding: 0 4px;
+  background: #cc2914;
+  border: 1px solid #6b0f04;
   color: #ffffff;
 }
 
-/* Pie de usuario del panel lateral (Estilo ficha de cuenta XP) */
+/* Pie de usuario del panel lateral */
 .sidebar-footer {
-  padding: 0.65rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.35);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 49, 138, 0.25) 100%);
+  padding: 7px;
+  border-top: 2px groove #9db9f0;
+  background: rgba(0, 22, 82, 0.25);
 }
 
 .user-pill {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.55rem;
-  padding: 0.45rem 0.5rem;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid #ffffff;
-  border-radius: 4px;
-  box-shadow: 0 1px 3px rgba(0, 24, 86, 0.18);
+  gap: 7px;
+  margin-bottom: 6px;
+  padding: 5px;
+  background: #ece9d8;
+  border: 2px outset #ffffff;
 }
 
 .user-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 4px;
-  background: linear-gradient(135deg, #52b4ff 0%, #1d6ee0 65%, #3a9d23 100%);
-  border: 2px solid #ffffff;
-  outline: 1px solid #7f9db9;
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(135deg, #3c9cff 0%, #0038b8 100%);
+  border: 2px inset #ffffff;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   flex-shrink: 0;
-  text-shadow: 0 1px 2px rgba(0, 22, 80, 0.5);
 }
 
-.user-meta {
-  min-width: 0;
-}
+.user-meta { min-width: 0; }
 
 .user-name {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--color-navy-900);
+  color: #002060;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .user-role {
-  font-size: 0.71rem;
-  font-weight: 600;
-  color: #3a7520;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #216d10;
 }
 
 .btn-logout {
   width: 100%;
-  background: linear-gradient(180deg, #ff9957 0%, #eb6c25 50%, #d45213 100%);
+  background: linear-gradient(180deg, #ff9944 0%, #dd5511 100%);
   color: #ffffff;
-  border: 1px solid #9c3807;
-  border-radius: 3px;
-  padding: 0.4rem 0.65rem;
-  font-size: 0.79rem;
+  border: 2px outset #ffcc88;
+  padding: 4px 8px;
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  text-shadow: 0 1px 1px rgba(105, 30, 0, 0.55);
-  transition: filter var(--transition-fast);
+  text-shadow: 1px 1px 0 #702000;
 }
 
-.btn-logout:hover {
-  filter: brightness(1.08);
-}
+.btn-logout:hover { filter: brightness(1.08); }
+.btn-logout:active { border-style: inset; }
 
 /* ==========================================================================
-   Zona Principal de Contenido
+   Área Principal de Contenido (Lienzo de Portal Web 2000s + Diálogo XP)
    ========================================================================== */
 .app-main {
   flex: 1;
-  margin-left: var(--sidebar-width);
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  min-height: 100vh;
-  padding-bottom: var(--taskbar-height);
-  background: var(--xp-beige);
+  background-color: #f4f3ea;
+  background-image:
+    linear-gradient(rgba(0, 84, 227, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 84, 227, 0.04) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 .page-content {
-  padding: 1.15rem 1.3rem 1.5rem;
-  max-width: 1440px;
+  padding: 12px 14px 16px;
   width: 100%;
-  margin: 0 auto;
+  flex: 1;
 }
 
+/* Cabecera compacta de módulo (sin texto largo; botón [?] abre la guía) */
 .page-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.85rem;
-  margin-bottom: 1.05rem;
-  padding: 0.85rem 1rem;
-  background: linear-gradient(180deg, #ffffff 0%, #f2f6fe 100%);
-  border: 1px solid var(--xp-sky-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-xs);
+  gap: 0.6rem;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #e1ecfc 60%, #cddff9 100%);
+  border: 1px solid #003c74;
+  box-shadow: inset 0 1px 0 #ffffff, 2px 2px 0 rgba(0, 28, 86, 0.18);
+}
+
+.page-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .page-header h1 {
-  margin-bottom: 0.15rem;
+  margin: 0;
+  font-size: 1.15rem;
+  color: #002060;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .page-header p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 0.83rem;
+  display: none;
+}
+
+.btn-info-retro {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: linear-gradient(180deg, #ffffcc 0%, #ffe680 100%);
+  border: 2px outset #ffffff;
+  outline: 1px solid #806000;
+  color: #002060;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-info-retro:hover {
+  background: #ffcc33;
+}
+
+/* Pie interno del Portal 2000s con Badges 88x31 clásicos */
+.retro-portal-footer {
+  margin-top: 14px;
+  padding: 8px 10px;
+  background: var(--xp-beige);
+  border-top: 2px groove #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: #444455;
+}
+
+.retro-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.retro-88x31 {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  border: 2px outset #ffffff;
+  outline: 1px solid #000000;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  overflow: hidden;
+  user-select: none;
+}
+
+.retro-88x31 .b-l {
+  padding: 0 5px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  background: #002060;
+  color: #ffffff;
+}
+
+.retro-88x31 .b-r {
+  padding: 0 5px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  background: #ffcc00;
+  color: #000000;
+}
+
+.retro-88x31.eco .b-r { background: #48c930; color: #002200; }
+.retro-88x31.blue .b-r { background: #38a8ff; color: #001844; }
+.retro-88x31.orange .b-r { background: #ff8800; color: #ffffff; }
+
+/* ==========================================================================
+   Barra de Estado 3D al pie de la Ventana IE 6
+   ========================================================================== */
+.xp-statusbar {
+  background: var(--xp-beige);
+  border-top: 1px solid #aca899;
+  box-shadow: inset 0 1px 0 #ffffff;
+  padding: 2px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: #000000;
+  user-select: none;
+}
+
+.xp-status-panes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
+}
+
+.xp-status-pane {
+  padding: 1px 7px;
+  border: 1px inset #ffffff;
+  background: #ece9d8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xp-status-pane.grow {
+  flex: 1;
+  min-width: 140px;
+}
+
+.xp-resize-grip {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  background-image: radial-gradient(#808080 1px, transparent 1px);
+  background-size: 4px 4px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
 /* Backdrop móvil */
@@ -563,16 +1039,14 @@
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 25, 84, 0.42);
-  z-index: 35;
+  background: rgba(0, 18, 64, 0.5);
+  z-index: 44;
 }
 
-.sidebar-backdrop.open {
-  display: block;
-}
+.sidebar-backdrop.open { display: block; }
 
 /* ==========================================================================
-   Barra de Tareas Clásica de Windows XP Luna (Footer Fijo)
+   Barra de Tareas Fija de Windows XP Luna
    ========================================================================== */
 .xp-taskbar {
   position: fixed;
@@ -580,98 +1054,113 @@
   right: 0;
   bottom: 0;
   height: var(--taskbar-height);
-  z-index: 50;
+  z-index: 55;
   background: linear-gradient(
     180deg,
-    var(--xp-taskbar-top) 0%,
-    var(--xp-taskbar-hi) 9%,
-    var(--xp-taskbar-mid) 22%,
+    #3168d5 0%,
+    #4993e6 10%,
+    #225ad8 24%,
     #245ddb 85%,
-    var(--xp-taskbar-bot) 100%
+    #1941a5 100%
   );
-  border-top: 1px solid #3f8df2;
+  border-top: 1px solid #4c97f5;
   display: flex;
   align-items: stretch;
   justify-content: space-between;
   user-select: none;
-  box-shadow: 0 -2px 8px rgba(0, 22, 74, 0.28);
 }
 
-/* Botón Verde "Inicio" */
 .xp-start-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0 1.25rem 0 0.85rem;
+  gap: 6px;
+  padding: 0 16px 0 10px;
   border: none;
-  border-right: 1px solid var(--xp-start-border);
-  border-radius: 0 13px 13px 0;
+  border-right: 1px solid #164c0a;
+  border-radius: 0 12px 12px 0;
   background: linear-gradient(
     180deg,
-    #8be067 0%,
-    #52b534 15%,
-    #3d9a24 55%,
-    #33881d 85%,
-    #256d13 100%
+    #8ae066 0%,
+    #4eb230 16%,
+    #3a9821 55%,
+    #2f831a 86%,
+    #226710 100%
   );
   color: #ffffff;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: 0.02em;
+  font-size: 1.05rem;
   cursor: pointer;
-  text-shadow: 1px 1px 2px rgba(14, 62, 4, 0.85);
-  box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.55),
-    inset -2px 0 4px rgba(17, 74, 6, 0.45),
-    2px 0 6px rgba(0, 20, 74, 0.35);
-  transition: filter var(--transition-fast);
+  text-shadow: 1px 1px 1px #104204;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.5), 2px 0 4px rgba(0, 16, 62, 0.4);
   flex-shrink: 0;
 }
 
-.xp-start-btn:hover {
-  filter: brightness(1.09);
-}
+.xp-start-btn:hover { filter: brightness(1.09); }
 
 .xp-start-btn.open,
 .xp-start-btn:active {
-  background: linear-gradient(180deg, #2d7d19 0%, #3a9222 50%, #4ea733 100%);
-  box-shadow: inset 1px 2px 4px rgba(10, 48, 3, 0.65);
+  background: linear-gradient(180deg, #277315 0%, #378d20 55%, #48a22f 100%);
+  box-shadow: inset 1px 2px 3px rgba(8, 38, 2, 0.65);
 }
 
 .xp-start-btn img {
-  width: 21px;
-  height: 21px;
-  border-radius: 4px;
-  box-shadow: 0 1px 2px rgba(0, 42, 8, 0.45);
+  width: 19px;
+  height: 19px;
 }
 
-/* Zona central de tareas activas */
+.xp-quicklaunch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-right: 1px solid rgba(12, 36, 102, 0.6);
+  box-shadow: 1px 0 0 rgba(125, 178, 255, 0.35);
+}
+
+.xp-ql-icon {
+  height: 22px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.xp-ql-icon:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px outset rgba(255, 255, 255, 0.6);
+  color: #ffff99;
+  text-decoration: none;
+}
+
 .xp-taskbar-tasks {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0 0.7rem;
+  gap: 6px;
+  padding: 0 8px;
   min-width: 0;
   overflow: hidden;
 }
 
 .xp-task-tab {
-  height: 26px;
+  height: 24px;
   max-width: 260px;
-  padding: 0 0.75rem;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #1b4db6 0%, #1d52bf 50%, #2660d1 100%);
-  border: 1px solid #103284;
-  box-shadow: inset 1px 1px 2px rgba(0, 14, 58, 0.55), 0 1px 0 rgba(128, 180, 255, 0.35);
+  padding: 0 10px;
+  background: linear-gradient(180deg, #1644a6 0%, #1c50bd 50%, #245fd1 100%);
+  border: 1px inset #0d2b75;
   color: #ffffff;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -680,152 +1169,135 @@
 .xp-taskbar-meta {
   margin-left: auto;
   color: #cfe3ff;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding-right: 0.5rem;
+  padding-right: 6px;
 }
 
-/* Área de notificación (System Tray celeste brillante) */
 .xp-tray {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0 0.85rem;
-  background: linear-gradient(
-    180deg,
-    #25b0f3 0%,
-    var(--xp-tray-top) 12%,
-    var(--xp-tray-mid) 82%,
-    var(--xp-tray-bot) 100%
-  );
+  gap: 6px;
+  padding: 0 10px;
+  background: linear-gradient(180deg, #25b0f3 0%, #1496e4 15%, #0d7fd8 85%, #0a64b8 100%);
   border-left: 1px solid #0c5aa8;
   box-shadow: inset 1px 0 0 rgba(173, 232, 255, 0.55);
   color: #ffffff;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
 .xp-tray-btn {
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
   color: #ffffff;
   cursor: pointer;
-  padding: 0.18rem 0.4rem;
-  font-size: 0.78rem;
+  padding: 2px 5px;
+  font-size: 0.82rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 3px;
 }
 
 .xp-tray-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .xp-clock {
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 1px rgba(0, 38, 86, 0.6);
-  min-width: 56px;
+  min-width: 50px;
   text-align: center;
 }
 
 /* ==========================================================================
-   Menú Inicio Windows XP (Popup Interactivo)
+   Menú Inicio Clásico de Windows XP
    ========================================================================== */
 .xp-start-menu {
   position: fixed;
-  left: 4px;
-  bottom: calc(var(--taskbar-height) + 2px);
-  width: 390px;
-  max-width: calc(100vw - 12px);
+  left: 2px;
+  bottom: var(--taskbar-height);
+  width: 380px;
+  max-width: calc(100vw - 8px);
   z-index: 65;
-  border-radius: 8px 8px 3px 3px;
-  border: 2px solid #0046c4;
+  border-radius: 6px 6px 0 0;
+  border: 2px solid #003eb8;
   background: #ffffff;
-  box-shadow: 4px 6px 24px rgba(0, 20, 72, 0.42);
+  box-shadow: 4px 5px 0 rgba(0, 14, 52, 0.45);
   overflow: hidden;
   display: none;
 }
 
-.xp-start-menu.open {
-  display: block;
-  animation: xpPopUp 0.14s ease-out;
-}
-
-@keyframes xpPopUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.xp-start-menu.open { display: block; }
 
 .xp-start-header {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.65rem 0.85rem;
-  background: linear-gradient(180deg, #3c92ff 0%, #1767dd 55%, #0e52bf 100%);
-  border-bottom: 2px solid #e68a2e;
+  gap: 9px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, #3c92ff 0%, #1463db 55%, #0c4db8 100%);
+  border-bottom: 2px solid #ff9900;
   color: #ffffff;
 }
 
 .xp-start-header .user-avatar {
-  width: 42px;
-  height: 42px;
-  font-size: 0.95rem;
+  width: 38px;
+  height: 38px;
+  font-size: 1rem;
 }
 
 .xp-start-user-name {
   font-family: var(--font-display);
-  font-size: 0.96rem;
+  font-size: 1rem;
   font-weight: 700;
-  text-shadow: 1px 1px 1px rgba(0, 22, 82, 0.75);
+  text-shadow: 1px 1px 0 #00185c;
 }
 
 .xp-start-user-role {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   color: #dbeeff;
 }
 
 .xp-start-body {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
-  min-height: 220px;
+  min-height: 210px;
 }
 
 .xp-start-col-left {
   background: #ffffff;
-  padding: 0.55rem 0.45rem;
+  padding: 6px;
   border-right: 1px solid #95bdee;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 2px;
 }
 
 .xp-start-col-right {
   background: #d3e5fa;
-  padding: 0.65rem 0.6rem;
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  font-size: 0.77rem;
-  color: #0e326d;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #002060;
 }
 
 .xp-start-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.5rem;
-  border-radius: 3px;
-  color: var(--text-primary);
-  font-size: 0.81rem;
-  font-weight: 600;
+  gap: 6px;
+  padding: 5px 7px;
+  color: #000000;
+  font-size: 0.86rem;
+  font-weight: 700;
   text-decoration: none;
   border: none;
   background: transparent;
@@ -842,124 +1314,87 @@
 }
 
 .xp-start-info-box {
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid #a4c3eb;
-  border-radius: 4px;
-  padding: 0.5rem 0.55rem;
+  background: #ffffff;
+  border: 1px solid #7f9db9;
+  padding: 6px;
 }
 
 .xp-start-footer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.55rem;
-  padding: 0.5rem 0.75rem;
-  background: linear-gradient(180deg, #3c8df7 0%, #1862d5 60%, #104eb5 100%);
+  gap: 6px;
+  padding: 6px 10px;
+  background: linear-gradient(180deg, #3c8df7 0%, #145dd2 60%, #0d4ab0 100%);
   border-top: 1px solid #66a9fb;
 }
 
 .xp-start-action {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.14);
+  gap: 5px;
+  padding: 4px 9px;
+  border: 2px outset #ffaa88;
+  background: linear-gradient(180deg, #f3765c 0%, #cc2914 100%);
   color: #ffffff;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
 }
 
-.xp-start-action:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-.xp-start-action.power {
-  background: linear-gradient(180deg, #f3765c 0%, #d9361e 100%);
-  border-color: #ffffff;
-}
+.xp-start-action:hover { filter: brightness(1.08); }
 
 /* ==========================================================================
    Responsive Tablet y Móvil
    ========================================================================== */
-@media (max-width: 960px) {
-  .xp-address-path {
-    flex-shrink: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
+@media (max-width: 1024px) {
+  body.xp-desktop { padding: 0 0 var(--taskbar-height); }
+  .xp-window-frame {
+    border-radius: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+    min-height: calc(100vh - var(--taskbar-height));
   }
+  .xp-titlebar { border-radius: 0; }
+}
 
+@media (max-width: 900px) {
   .sidebar {
-    transform: translateX(-100%);
+    position: fixed;
+    top: 0;
+    left: 0;
     bottom: var(--taskbar-height);
+    z-index: 48;
+    transform: translateX(-100%);
   }
-
-  .sidebar.open {
-    transform: translateX(0);
-  }
-
-  .app-main {
-    margin-left: 0;
-  }
-
-  .menu-toggle {
-    display: inline-flex;
-  }
-
+  .sidebar.open { transform: translateX(0); }
+  .menu-toggle { display: inline-flex; }
+  .xp-menubar,
+  .xp-quicklaunch,
   .xp-address-label,
-  .xp-address-sub,
   .xp-taskbar-meta,
-  .db-mode-chip {
-    display: none;
-  }
-
-  .topbar {
-    padding: 0.35rem 0.7rem;
-  }
-
-  .page-content {
-    padding: 0.85rem 0.75rem 1.25rem;
-  }
-
-  .xp-start-body {
-    grid-template-columns: 1fr;
-  }
-
-  .xp-start-col-left {
-    border-right: none;
-    border-bottom: 1px solid #95bdee;
-  }
+  .db-mode-chip,
+  .xp-go-btn,
+  .retro-date-pill { display: none; }
+  .page-content { padding: 8px; }
+  .xp-start-body { grid-template-columns: 1fr; }
+  .xp-start-col-left { border-right: none; border-bottom: 1px solid #95bdee; }
 }
 
 /* ==========================================================================
-   Estilos para Impresión de Reportes (RF-16)
+   Impresión de Reportes (RF-16)
    ========================================================================== */
 @media print {
-  .sidebar,
-  .topbar-wrap,
-  .sidebar-backdrop,
-  .xp-taskbar,
-  .xp-start-menu,
-  .no-print,
-  .toast-container {
-    display: none !important;
+  body.xp-desktop { padding: 0 !important; background: #ffffff !important; }
+  .xp-window-frame { border: none !important; box-shadow: none !important; max-width: none !important; background: #ffffff !important; }
+  .sidebar, .topbar-wrap, .sidebar-backdrop, .xp-statusbar, .xp-taskbar,
+  .xp-start-menu, .xp-tabs-bar, .retro-marquee-bar, .retro-portal-footer,
+  .no-print, .toast-container { display: none !important; }
+  .xp-tab-panel.print-include {
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+    margin-bottom: 1rem !important;
   }
-
-  .app-main {
-    margin-left: 0 !important;
-    padding-bottom: 0 !important;
-    background: #ffffff !important;
-  }
-
-  body {
-    background: #ffffff !important;
-  }
-
-  .card {
-    box-shadow: none !important;
-    border: 1px solid #7f9db9 !important;
-    break-inside: avoid;
-  }
+  .card { box-shadow: none !important; border: 1px solid #808080 !important; break-inside: avoid; }
 }

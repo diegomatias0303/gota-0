@@ -12,164 +12,198 @@
   <link rel="stylesheet" href="../css/charts.css">
   <link rel="stylesheet" href="../css/hydraulic-map.css">
 </head>
-<body>
-  <div class="app-shell">
-    <div id="appSidebar"></div>
-    <div class="app-main">
-      <div id="appTopbar"></div>
+<body class="xp-desktop">
+  <div class="xp-window-frame">
+    <div id="appTopbar"></div>
 
-      <main class="page-content">
-        <div class="page-header">
-          <div>
-            <h1>Monitoreo del Sistema Hidráulico Escolar</h1>
-            <p id="dashPeriodSubtitle">2 Cisternas (50,000 L y 35,000 L) · 8 Tinacos de 1,200 L en 4 edificios · 1,200 alumnos.</p>
-          </div>
-          <div class="flex flex-wrap gap-1 no-print">
-            <select id="dashPeriodSelect" class="form-control" style="width:auto;" aria-label="Seleccionar periodo"></select>
-            <a href="consumo.html" class="btn btn-outline" id="btnQuickConsumo">+ Registrar consumo</a>
-            <a href="fugas.html" class="btn btn-primary" id="btnQuickFuga">🚨 Reportar fuga</a>
-          </div>
-        </div>
+    <div class="xp-window-body">
+      <div id="appSidebar"></div>
 
-        <!-- Ticker compacto de alertas activas (RF-12 / RF-13) -->
-        <section id="dashAlertsStrip"></section>
-
-        <!-- MAPA HIDRÁULICO EN VIVO DEL PLANTEL (Observación en campo + Operación y Monitoreo) -->
-        <section class="hydraulic-panel" aria-label="Mapa hidráulico interactivo del CBTis 166">
-          <div class="hydraulic-header">
+      <div class="app-main">
+        <main class="page-content">
+          <div class="page-header">
             <div>
-              <h2 class="hydraulic-title">🗺️ Mapa del Sistema Hidráulico en Vivo · CBTis No. 166</h2>
-              <p class="hydraulic-sub">
-                Haz clic en cualquier cisterna, tinaco o alerta de fuga para inspeccionar su estado o capturar una lectura.
-              </p>
+              <h1>Panel de Control Hidráulico</h1>
+              <p id="dashPeriodSubtitle"></p>
             </div>
-            <div class="hydraulic-pills">
-              <span class="telemetry-pill" id="pillTotalAgua">Capacidad: 94,600 L</span>
-              <span class="telemetry-pill" id="pillFlujoVivo">Flujo: 18.4 L/min</span>
-              <button type="button" class="btn-sim no-print" id="btnToggleSensors">
-                📡 Simular Sensores (Etapa 2)
+            <div class="flex flex-wrap gap-1 no-print">
+              <select id="dashPeriodSelect" class="form-control" style="width:auto;" aria-label="Seleccionar periodo"></select>
+              <a href="consumo.html#registrar" class="btn btn-outline" id="btnQuickConsumo">+ Consumo</a>
+              <a href="fugas.html#reportar" class="btn btn-primary" id="btnQuickFuga">+ Reportar Fuga</a>
+            </div>
+          </div>
+
+          <section id="dashAlertsStrip"></section>
+
+          <div class="xp-tabs-shell" id="dashTabs">
+            <div class="xp-tabs-bar no-print" role="tablist" aria-label="Secciones del Dashboard">
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="mapa" data-xp-label="Mapa Hidráulico">
+                Mapa Hidráulico
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="indicadores" data-xp-label="Indicadores (%)">
+                Indicadores (%)
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="graficas" data-xp-label="Gráficas">
+                Gráficas
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="fugas" data-xp-label="Fugas Activas">
+                Fugas Activas <span class="xp-tab-badge" id="dashTabLeaksCount">0</span>
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="metas" data-xp-label="Metas">
+                Metas
+              </button>
+              <button type="button" class="xp-tab-btn" role="tab" data-xp-tab="arquitectura" data-xp-label="Arquitectura">
+                Arquitectura
               </button>
             </div>
-          </div>
 
-          <!-- Nivel 1: 2 Cisternas (50,000 L y 35,000 L) -->
-          <div class="cisterns-stage" id="mapCisternsStage"></div>
+            <!-- SECCIÓN 1: MAPA HIDRÁULICO -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="mapa">
+              <div class="hydraulic-panel mb-0" aria-label="Mapa hidráulico interactivo del CBTis 166">
+                <div class="hydraulic-header">
+                  <h2 class="hydraulic-title">RED HIDRÁULICA EN VIVO · CBTis 166</h2>
+                  <div class="hydraulic-pills">
+                    <span class="telemetry-pill" id="pillTotalAgua">--%</span>
+                    <span class="telemetry-pill" id="pillFlujoVivo">-- L/m</span>
+                    <button type="button" class="btn-sim no-print" id="btnToggleSensors">Simular Sensores</button>
+                  </div>
+                </div>
 
-          <!-- Tuberías de impulsión animadas -->
-          <div class="pipe-manifold">
-            <div class="pipe-branch">
-              <div class="pipe-line-h"></div>
-              <div class="pipe-label">Bomba 1 (Cisterna 50k) → Edificio A &amp; Edificio B</div>
-            </div>
-            <div class="pipe-branch">
-              <div class="pipe-line-h"></div>
-              <div class="pipe-label">Bomba 2 (Cisterna 35k) → Edificio C &amp; Edificio D</div>
-            </div>
-          </div>
+                <div class="cisterns-stage" id="mapCisternsStage"></div>
 
-          <!-- Nivel 2: 4 Edificios con 2 Tinacos de 1,200 L cada uno (8 Tinacos total) -->
-          <div class="buildings-grid" id="mapBuildingsGrid"></div>
-        </section>
+                <div class="pipe-manifold">
+                  <div class="pipe-branch">
+                    <div class="pipe-line-h"></div>
+                    <div class="pipe-label">BOMBA 1 (50k) → EDIF. A / B</div>
+                  </div>
+                  <div class="pipe-branch">
+                    <div class="pipe-line-h"></div>
+                    <div class="pipe-label">BOMBA 2 (35k) → EDIF. C / D</div>
+                  </div>
+                </div>
 
-        <!-- 6 Indicadores Clave en grilla balanceada 3x2 (Sección 2.2 y Esquema Paso 8) -->
-        <section class="grid-kpi-6 mb-3" id="dashKpiGrid"></section>
-
-        <!-- 3 Gráficas Interactivas (Paso 7 y 8 del Esquema) -->
-        <section class="grid-charts-3 mb-3">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">📈 Tendencia de Consumo Diario</h2>
-              <span class="badge badge-danger" id="dashThresholdBadge"></span>
-            </div>
-            <div class="card-body">
-              <div class="chart-container">
-                <canvas id="chartConsumoDiario"></canvas>
+                <div class="buildings-grid" id="mapBuildingsGrid"></div>
               </div>
-              <div class="chart-legend">
-                <span class="legend-item"><span class="legend-swatch" style="background:#1f75e8;"></span>Consumo diario (L)</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#d9361e;"></span>Umbral anormal (RF-13)</span>
+            </section>
+
+            <!-- SECCIÓN 2: INDICADORES KPI (SOLO DATOS / %) -->
+            <section class="xp-tab-panel print-include" role="tabpanel" data-xp-panel="indicadores">
+              <fieldset class="xp-groupbox mb-0">
+                <legend>Indicadores Clave · Clic para Abrir Detalle</legend>
+                <div class="grid-kpi-6" id="dashKpiGrid"></div>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 3: GRÁFICAS SEPARADAS -->
+            <section class="xp-tab-panel print-include" role="tabpanel" data-xp-panel="graficas">
+              <div class="xp-section-stack">
+                <div class="card">
+                  <div class="card-header">
+                    <h2 class="card-title">Tendencia de Consumo Diario</h2>
+                    <span class="badge badge-danger" id="dashThresholdBadge"></span>
+                  </div>
+                  <div class="card-body">
+                    <div class="chart-container tall">
+                      <canvas id="chartConsumoDiario"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                      <span class="legend-item"><span class="legend-swatch" style="background:#0054e3;"></span>Consumo (L)</span>
+                      <span class="legend-item"><span class="legend-swatch" style="background:#cc2914;"></span>Umbral RF-13</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid-charts-2">
+                  <div class="card">
+                    <div class="card-header">
+                      <h2 class="card-title">Uso vs Desperdicio (%)</h2>
+                    </div>
+                    <div class="card-body">
+                      <div class="chart-container">
+                        <canvas id="chartDonutAgua"></canvas>
+                      </div>
+                      <div class="chart-legend" id="donutLegend"></div>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <div class="card-header">
+                      <h2 class="card-title">Antes vs Después</h2>
+                      <a href="metas-reportes.html#reporte" class="btn btn-outline btn-sm">Reporte →</a>
+                    </div>
+                    <div class="card-body">
+                      <div class="chart-container">
+                        <canvas id="chartComparativa"></canvas>
+                      </div>
+                      <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-swatch" style="background:#7f9db9;"></span>Antes</span>
+                        <span class="legend-item"><span class="legend-swatch" style="background:#2f8e1a;"></span>Después</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
+            </section>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">💧 Litros Desperdiciados vs Uso</h2>
-            </div>
-            <div class="card-body">
-              <div class="chart-container">
-                <canvas id="chartDonutAgua"></canvas>
+            <!-- SECCIÓN 4: FUGAS ACTIVAS -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="fugas">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Reportes de Fugas Activas</h2>
+                  <div class="flex gap-1">
+                    <a href="fugas.html#activos" class="btn btn-outline btn-sm">Atender →</a>
+                    <a href="fugas.html#historial" class="btn btn-outline btn-sm">Historial →</a>
+                  </div>
+                </div>
+                <div class="card-body compact">
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Folio</th>
+                          <th>Ubicación</th>
+                          <th>Prioridad</th>
+                          <th class="text-right">Desperdicio</th>
+                          <th>Estado</th>
+                          <th class="no-print">Detalle</th>
+                        </tr>
+                      </thead>
+                      <tbody id="dashLeaksBody"></tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
-              <div class="chart-legend" id="donutLegend"></div>
-            </div>
-          </div>
+            </section>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">⚖️ Antes vs Después</h2>
-              <a href="metas-reportes.html" class="btn btn-ghost btn-sm">Reporte →</a>
-            </div>
-            <div class="card-body">
-              <div class="chart-container">
-                <canvas id="chartComparativa"></canvas>
+            <!-- SECCIÓN 5: METAS (SOLO PORCENTAJES) -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="metas">
+              <fieldset class="xp-groupbox mb-0">
+                <legend>Metas de Reducción · Clic para Abrir</legend>
+                <div class="grid grid-3" id="dashGoalsBox"></div>
+              </fieldset>
+            </section>
+
+            <!-- SECCIÓN 6: ARQUITECTURA -->
+            <section class="xp-tab-panel" role="tabpanel" data-xp-panel="arquitectura">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Arquitectura Gota-0</h2>
+                  <span class="badge badge-primary" id="archStatusBadge">ACTIVA</span>
+                </div>
+                <div class="card-body">
+                  <div class="arch-flow" id="archFlowBox"></div>
+                </div>
               </div>
-              <div class="chart-legend">
-                <span class="legend-item"><span class="legend-swatch" style="background:#7f9db9;"></span>Antes (Línea Base)</span>
-                <span class="legend-item"><span class="legend-swatch" style="background:#3a9d23;"></span>Después (Actual)</span>
-              </div>
-            </div>
+            </section>
           </div>
-        </section>
-
-        <!-- Fugas Activas y Metas -->
-        <section class="grid grid-split mb-3">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">🚨 Fugas Activas y Desperdicio Estimado</h2>
-              <a href="fugas.html" class="btn btn-outline btn-sm">Atender fugas →</a>
-            </div>
-            <div class="card-body compact">
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Folio</th>
-                      <th>Ubicación</th>
-                      <th>Prioridad</th>
-                      <th class="text-right">Desperdicio est.</th>
-                      <th>Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody id="dashLeaksBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">🎯 Metas de Reducción y Ahorro</h2>
-              <a href="metas-reportes.html" class="btn btn-outline btn-sm">Configurar metas</a>
-            </div>
-            <div class="card-body" id="dashGoalsBox"></div>
-          </div>
-        </section>
-
-        <!-- Vista general de la arquitectura del sistema (Esquema inferior del PDF) -->
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">🧩 Vista General de la Arquitectura del Sistema Gota-0</h2>
-            <span class="badge badge-primary" id="archStatusBadge">Arquitectura Activa</span>
-          </div>
-          <div class="card-body">
-            <div class="arch-flow" id="archFlowBox"></div>
-          </div>
-        </section>
-      </main>
-
-      <div id="appFooter"></div>
+        </main>
+      </div>
     </div>
+
+    <div id="appStatusbar"></div>
   </div>
+
+  <div id="appFooter"></div>
 
   <script src="../js/runtime-env.js"></script>
   <script src="../js/config.js"></script>
